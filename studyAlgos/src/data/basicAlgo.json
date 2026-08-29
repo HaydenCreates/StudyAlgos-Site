@@ -1,0 +1,58 @@
+{
+    "bubbleSort": {
+        "name": "Bubble Sort",
+        "description": "Bubble sort is a simple sorting algorithm that repeatedly steps through the list, compares adjacent elements and swaps them if they are in the wrong order. The pass through the list is repeated until the list is sorted.",
+        "code": "function bubbleSort(arr) {\n    let n = arr.length;\n    for (let i = 0; i < n - 1; i++) {\n        for (let j = 0; j < n - i - 1; j++) {\n            if (arr[j] > arr[j + 1]) {\n                // swap arr[j] and arr[j+1]\n                let temp = arr[j];\n                arr[j] = arr[j + 1];\n                arr[j + 1] = temp;\n            }\n        }\n    }\n    return arr;\n}",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(1)"
+    },
+
+    "insertionSort": {
+        "name": "Insertion Sort",
+        "description": "Insertion sort is a simple sorting algorithm that builds the final sorted array one item at a time. It is much less efficient on large lists than more advanced algorithms such as quicksort, heapsort, or merge sort.",
+        "code": "function insertionSort(arr) {\n    let n = arr.length;\n    for (let i = 1; i < n; i++) {\n        let key = arr[i];\n        let j = i - 1;\n\n        // Move elements of arr[0..i-1], that are greater than key,\n        // to one position ahead of their current position\n        while (j >= 0 && arr[j] > key) {\n            arr[j + 1] = arr[j];\n            j = j - 1;\n        }\n        arr[j + 1] = key;\n    }\n    return arr;\n}",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(1)"
+    },
+
+    "binarySearch": {
+        "name": "Binary Search",
+        "description": "Binary search is a fast search algorithm that works on the principle of divide and conquer. It finds the position of a target value within a sorted array by repeatedly dividing the search interval in half.",
+        "timeComplexity": "O(log n)",
+        "spaceComplexity": "O(1)"
+    },
+
+    "breadthFirstSearch": {
+        "name": "Breadth First Search (BFS)",
+        "description": "Breadth First Search (BFS) is an algorithm for traversing or searching tree or graph data structures. It starts at the tree root (or an arbitrary node of a graph) and explores the neighbor nodes at the present depth prior to moving on to the nodes at the next depth level.",
+        "spaceComplexity": "O(V)"
+    },
+
+    "depthFirstSearch": {
+        "name": "Depth First Search (DFS)",
+        "description": "Depth First Search (DFS) is an algorithm for traversing or searching tree or graph data structures. The algorithm starts at the root node and explores as far as possible along each branch before backtracking.",
+        "spaceComplexity": "O(V)"
+    },
+
+    "mergeSort": {
+        "name": "Merge Sort",
+        "description": "Merge sort is an efficient, stable, and comparison-based sorting algorithm. It divides the input array into two halves, calls itself for the two halves, and then merges the two sorted halves.",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(n)"
+    },
+
+    "quickSort": {
+        "name": "Quick Sort",
+        "description": "Quick sort is an efficient, in-place sorting algorithm that uses a divide-and-conquer approach to sort elements. It works by selecting a 'pivot' element from the array and partitioning the other elements into two sub-arrays according to whether they are less than or greater than the pivot.",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(log n)"
+    },
+
+    "GreedyAlgorithms": {
+        "name": "Greedy Algorithms",
+        "description": "Greedy algorithms are a class of algorithms that make locally optimal choices at each step with the hope of finding a global optimum. They are used for optimization problems where the goal is to find the best solution among many possible solutions.",
+        "timeComplexity": "Varies depending on the problem",
+        "spaceComplexity": "Varies depending on the problem"
+    }
+
+}
