@@ -217,3 +217,17 @@
   font-size: 1.1rem;
   color: var(--accent);
 }
+
+.tips {
+  margin-top: 24px;
+}
+
+.tip-button {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 8px 16px;
+  color: white;
+  border-radius: 8px;
+  background-color: var(--accent);
+  font-weight: 600;
+}

@@ -11,6 +11,7 @@ export function IndividualAlgorithm() {
   const [userCode, setUserCode] = useState(''); // State to hold user code
   const [clickValue, setClickValue] = useState('hidden'); // State to track button click value
 
+  // Check if the algorithm exists
   if (!algorithm) {
     return (
       <div className="algorithm-page detail-page">
@@ -58,9 +59,6 @@ export function IndividualAlgorithm() {
     }
   
   }
-
-  //user code editor section
-  const editorRef = useRef(null);
   
   // Define structural test cases
   const [testCases, setTestCases] = useState([
@@ -81,9 +79,8 @@ export function IndividualAlgorithm() {
         let code = userCode; // Use the user's code for execution
         //setOutput(''); // Clear previous output
 
-        //get the input from the test case and prepare it for execution
-        const input = JSON.parse(tc.input); // Parse the input string to an array
-        code += `\nreturn bubbleSort(${JSON.stringify(input)});`; // Append the function call with input to the user's code
+        const input = JSON.parse(tc.input); // Get the input part of the array at each index
+        code += `\nreturn bubbleSort(${JSON.stringify(input)});`; // Append the function call with input to the user's code - just add to default
         // ^ need to ensure the function name matches the user's implementation
         
         const outputs = new Function(code)(); // Execute the user's code
@@ -104,6 +101,21 @@ export function IndividualAlgorithm() {
     }
     setResults(updatedResults);
   };
+
+  //function for the tip - max of 3 hints
+  const [tipVisible, setVisibility] = useState([{tip1: false, message: "Try to think about how you can compare adjacent elements in the array."}, {tip2: false, message: "Remember to swap elements if they are in the wrong order."}, {tip3: false, message: "Make sure your loop conditions are correct to avoid infinite loops."}]); 
+  
+  //gets the index through the preset paramemeter and toggles the visibility of the tip at that index
+  function handleTipClick(index) {
+    if(index >= 0 && index < tipVisible.length) {
+      setVisibility(prevState => {
+        const newState = [...prevState]; // gets
+        newState[index] = { [`tip${index + 1}`]: !newState[index][`tip${index + 1}`], message: newState[index].message }; //need to have the message preserved when toggling visibility
+        console.log(`Tip ${index + 1} visibility:`, newState[index][`tip${index + 1}`]);
+        return newState;
+      })
+    }
+  }
 
   return (
     <div className="algorithm-page detail-page">
@@ -168,7 +180,14 @@ export function IndividualAlgorithm() {
 
         <div className= "tips">
           <p className="detail-label">Tips</p>
-          
+          {tipVisible.map((tip, index) => (
+            <div key={index}>
+              <button className="tip-button" onClick={() => handleTipClick(index)}>Tip {index + 1}</button>
+              {tipVisible[index][`tip${index + 1}`] && (
+                <p className="tip-message">{tipVisible[index].message}</p>
+              )}
+            </div>
+          ))}
         </div>
         
         <div className= "detailed-metrics">
