@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import data from '../data/basicAlgo.json';
+import data from '../data/Algos.json';
 import '../css/AlgoPage.css';
 import React, { useState, useRef } from 'react';
 import Editor from '@monaco-editor/react'; //
@@ -77,10 +77,10 @@ export function IndividualAlgorithm() {
     for (const tc of testCases) {
       try {
         let code = userCode; // Use the user's code for execution
-        //setOutput(''); // Clear previous output
+        //setOutput(''); // Cle$ar previous output
 
         const input = JSON.parse(tc.input); // Get the input part of the array at each index
-        code += `\nreturn bubbleSort(${JSON.stringify(input)});`; // Append the function call with input to the user's code - just add to default
+        code += `\nreturn ${algorithm.name}(${JSON.stringify(input)});`; // Append the function call with input to the user's code 
         // ^ need to ensure the function name matches the user's implementation
         
         const outputs = new Function(code)(); // Execute the user's code
@@ -193,6 +193,7 @@ export function IndividualAlgorithm() {
         <div className= "detailed-metrics">
           <div className="written-exp">
             <p className="detail-label">Written Explanation</p>
+            <p className="detail-description">{algorithm.written || "No written explanation available."}</p>
           </div>
         </div>
         

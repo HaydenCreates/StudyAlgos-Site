@@ -1,0 +1,185 @@
+{
+    "bubbleSort": {
+        "name": "Bubble Sort",
+        "description": "Bubble sort is a simple sorting algorithm that repeatedly steps through the list, compares adjacent elements and swaps them if they are in the wrong order. The pass through the list is repeated until the list is sorted.",
+        "code": "public class BubbleSort {\n    void bubbleSort(int arr[]) {\n        int n = arr.length;\n        for (int i = 0; i < n - 1; i++) {\n            for (int j = 0; j < n - i - 1; j++) {\n                if (arr[j] > arr[j + 1]) {\n                    int temp = arr[j];\n                    arr[j] = arr[j + 1];\n                    arr[j + 1] = temp;\n                }\n            }\n        }\n    }\n}",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(1)",
+        "advantages": [
+            "Easy to understand and implement.",
+            "Does not require additional memory (in-place algorithm).",
+            "Stable sorting algorithm (preserves relative order of equal keys)."
+        ],
+        "disadvantages": [
+            "Very inefficient for large datasets with O(n^2) average and worst-case time complexity.",
+            "Slower compared to other O(n^2) algorithms like Insertion Sort due to excessive swaps."
+        ],
+        "applications": [
+            "Educational purposes to introduce basic sorting concepts.",
+            "Small datasets where simplicity is preferred over performance.",
+            "Detecting small errors or near-sorted arrays (with optimized early exit)."
+        ]
+    },
+    "insertionSort": {
+        "name": "Insertion Sort",
+        "description": "Insertion sort is a simple sorting algorithm that builds the final sorted array one item at a time.",
+        "code": "public class InsertionSort {\n    void sort(int arr[]) {\n        int n = arr.length;\n        for (int i = 1; i < n; ++i) {\n            int key = arr[i];\n            int j = i - 1;\n            while (j >= 0 && arr[j] > key) {\n                arr[j + 1] = arr[j];\n                j = j - 1;\n            }\n            arr[j + 1] = key;\n        }\n    }\n}",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(1)",
+        "advantages": [
+            "Simple and easy to implement.",
+            "Stable sorting algorithm.",
+            "Efficient for small lists and nearly sorted lists."
+        ],
+        "disadvantages": [
+            "Inefficient for large lists.",
+            "Not as efficient as other sorting algorithms (e.g., merge sort, quick sort) for most cases."
+        ],
+        "applications": [
+            "The list is small or nearly sorted.",
+            "Simplicity and stability are important.",
+            "Used as a subroutine in Bucket Sort",
+            "Can be useful when array is already almost sorted (very few inversions)",
+            "Used in Hybrid Sorting algorithms like IntroSort and TimSort for small subarrays."
+        ],
+        "written": "Assume that the first element is already in place. Select the next element as the 'key' and check if they are in order, comparing backwards from the current point."
+    },
+    "binarySearch": {
+        "name": "Binary Search",
+        "description": "Binary search is a fast search algorithm that finds the position of a target value within a sorted array by repeatedly dividing the search interval in half.",
+        "code": "static int binarySearch(int arr[], int x) {\n    int low = 0, high = arr.length - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (arr[mid] == x) return mid;\n        if (arr[mid] < x) low = mid + 1;\n        else high = mid - 1;\n    }\n    return -1;\n}",
+        "timeComplexity": "O(log n)",
+        "spaceComplexity": "O(log n)",
+        "advantages": [
+            "Worst case is O(log N) which is still pretty fast.",
+            "Best case is O(1) (almost instant).",
+            "Variety of use."
+        ],
+        "disadvantages": [
+            "Has to already be sorted to find.",
+            "Will take longer based on array size but not too much."
+        ],
+        "applications": [
+            "Searching in sorted arrays",
+            "Finding first/last occurrence or closest match in a sorted array",
+            "Database indexing (B-trees)",
+            "Debugging in version control (git bisect)",
+            "Network routing & IP lookup",
+            "File systems & libraries",
+            "Gaming/graphics",
+            "Machine learning hyperparameter tuning",
+            "Optimization problems & competitive programming",
+            "Advanced data structures (BSTs, fractional cascading)"
+        ],
+        "written": "Get the array's first, middle, and last values and compare them with the key. Depending on the value, if > middle value it would be on right; if < middle, it would be on the left. Reset min, mid, and max values accordingly."
+    },
+    "breadthFirstSearch": {
+        "name": "Breadth-First Search",
+        "description": "Breadth First Search (BFS) is an algorithm for traversing or searching tree or graph data structures by exploring neighbor nodes at the present depth level first.",
+        "code": "static ArrayList<Integer> bfs(ArrayList<ArrayList<Integer>> adj) {\n    int V = adj.size();\n    boolean[] visited = new boolean[V];\n    ArrayList<Integer> res = new ArrayList<>();\n    int src = 0;\n    Queue<Integer> q = new LinkedList<>();\n    visited[src] = true;\n    q.add(src);\n    while (!q.isEmpty()) {\n        int curr = q.poll();\n        res.add(curr);\n        for (int x : adj.get(curr)) {\n            if (!visited[x]) {\n                visited[x] = true;\n                q.add(x);\n            }\n        }\n    }\n    return res;\n}",
+        "timeComplexity": "O(V + E)",
+        "spaceComplexity": "O(V)",
+        "advantages": [
+            "Can find the shortest path.",
+            "Broad search."
+        ],
+        "disadvantages": [
+            "Can't back track to previous to find connected, has to go by level.",
+            "Higher memory usage."
+        ],
+        "applications": [
+            "Dijkstra's shortest path, Kahn's Algorithm, and Prim's algorithm foundation",
+            "Shortest Path Finding",
+            "Cycle Detection",
+            "Connected Components",
+            "Network Routing"
+        ],
+        "written": "From the source node, go layer by layer to find correct node. Start from those adjacent to the source, then the node adjacent to the nodes just checked."
+    },
+    "mergeSort": {
+        "name": "Merge Sort",
+        "description": "Merge sort is an efficient, stable, and comparison-based sorting algorithm that divides the input array into halves, recursively sorts them, and merges the results.",
+        "code": "static void mergeSort(int arr[], int l, int r){\n    if (l < r) {\n        int m = l + (r - l) / 2;\n        mergeSort(arr, l, m);\n        mergeSort(arr, m + 1, r);\n        merge(arr, l, m, r);\n    }\n}",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(n)",
+        "advantages": [
+            "Stable, works consistently.",
+            "Same time complexity no matter what.",
+            "Good for larger data sets since it divides them to sort so order doesn't matter."
+        ],
+        "disadvantages": [
+            "Not as fast as some others.",
+            "Requires additional memory to store the merged sub-arrays during sorting.",
+            "Needs additional storage array."
+        ],
+        "applications": [
+            "Sorting large datasets",
+            "External sorting (when dataset is too large to fit in memory)",
+            "Solving problems like Inversion counting, Count Smaller on Right & Surpasser Count",
+            "Library methods in programming languages",
+            "Preferred algorithm for sorting Linked lists",
+            "Parallelized sorting",
+            "Efficiently solving union and intersection of two sorted arrays"
+        ],
+        "written": "Divide the array into two until they are each its own element (size = 1). Merge each by comparing the minimum of each sub array."
+    },
+    "quickSort": {
+        "name": "Quick Sort",
+        "description": "Quick sort is an efficient, in-place sorting algorithm that uses a divide-and-conquer approach by partitioning elements around a pivot.",
+        "code": "static void quickSort(int[] arr, int low, int high) {\n    if (low < high) {\n        int pi = partition(arr, low, high);\n        quickSort(arr, low, pi - 1);\n        quickSort(arr, pi + 1, high);\n    }\n}",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(n)",
+        "advantages": [
+            "Efficient on large data sets.",
+            "Low overhead, requires a small amount of memory to function.",
+            "Fastest sorting algorithm when stability is not needed."
+        ],
+        "disadvantages": [
+            "Worst-case time complexity of O(n^2) when the pivot is chosen poorly.",
+            "Not a good choice for small data sets.",
+            "Not a stable sort."
+        ],
+        "applications": [
+            "Sorting large datasets efficiently in memory",
+            "Library sort functions (C++ std::sort, Java Arrays.sort for primitives)",
+            "Arranging records in databases for faster searching",
+            "Preprocessing step in algorithms requiring sorted input",
+            "Finding kth smallest/largest element using Quickselect",
+            "Sorting arrays of objects based on multiple keys",
+            "Data compression algorithms (e.g., Huffman coding preprocessing)",
+            "Graphics and computational geometry"
+        ],
+        "written": "Choose a Pivot and partition the array around the pivot so all elements smaller are on its left and all elements greater are on its right. Recursively call the same process."
+    },
+    "greedyAlgorithm": {
+        "name": "Greedy Algorithm",
+        "description": "Greedy algorithms are a class of algorithms that make locally optimal choices at each step with the hope of finding a global optimum.",
+        "timeComplexity": "Varies depending on the problem",
+        "spaceComplexity": "Varies depending on the problem",
+        "written": "Sometimes has to sort the array to get the optimal choice at each step. After making a choice, they have to check for constraints."
+    },
+    "depthFirstSearch": {
+        "name": "Depth-First Search",
+        "description": "Depth First Search (DFS) is an algorithm for traversing or searching tree or graph data structures by exploring as far as possible along each branch before backtracking.",
+        "code": "static void dfsRec(ArrayList<ArrayList<Integer>> adj, boolean[] visited, int s, ArrayList<Integer> res) {\n    visited[s] = true;\n    res.add(s);\n    for (int i : adj.get(s)) {\n        if (!visited[i]) {\n            dfsRec(adj, visited, i, res);\n        }\n    }\n}",
+        "timeComplexity": "O(V + E)",
+        "spaceComplexity": "O(V + E)",
+        "advantages": [
+            "Goes through each branch completely.",
+            "Requires less memory compared to BFS in many graph structures."
+        ],
+        "disadvantages": [
+            "May not be complete in infinite trees.",
+            "Can get stuck in deep or infinite loops without proper visited tracking."
+        ],
+        "applications": [
+            "Exploring entire tree with low memory",
+            "Pathfinding",
+            "Topological sorting",
+            "Finding connected components",
+            "Artificial Intelligence (game tree exploration)",
+            "Solving puzzles like Sudoku, N-Queens"
+        ],
+        "written": "From source traverse adjacent vertices. Once found adjacent vertex, completely finish the traversal of all vertices reachable through that adjacent vertex."
+    }
+}

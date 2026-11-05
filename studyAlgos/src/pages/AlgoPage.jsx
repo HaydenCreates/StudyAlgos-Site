@@ -1,4 +1,4 @@
-import data from "../data/basicAlgo.json";
+import data from "../data/Algos.json";
 import { Link } from "react-router-dom";
 import "../css/AlgoPage.css";
 
@@ -11,7 +11,7 @@ export function AlgorithmPage() {
       </div>
 
       <div className="algorithm-grid">
-        {/* Render algorithm cards dynamically based on the data from basicAlgo.json */}
+        {/* Render algorithm cards dynamically based on the data from Algos.json */}
         {Object.keys(data).map((key) => (
           // Render a card for each algorithm with a link to its individual page, key is 
           <Link to={`/algorithm/${key}`} key={key} className="algo-card">
