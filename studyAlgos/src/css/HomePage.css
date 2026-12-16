@@ -5,7 +5,7 @@
 }
 
 .home-title{
-    margin: 24px;
+    margin: 28px;
     text-align: center;
     padding: 24px;
 }
@@ -87,7 +87,6 @@
 .about-creator{
     margin-top: 24px;
     display: flex;
-    justify-content: space-between;
     gap: 10px;
     padding: 10px;
     border: 1px solid var(--border);
@@ -99,6 +98,7 @@
 .creator-info{
     display: flex;
     flex-direction: reverse-column;
+    justify-content: space-between;
     align-items: center;
     gap: 8px;
     height: auto;
@@ -106,9 +106,41 @@
 
 .creator-info img{
     display:flex;
-    width: 130px;
-    height: 130px; 
-    border-radius: 10%;
+    width: 200px;
+    height: 200px; 
+    border-radius: 20px;
     object-fit: cover;
     object-position: center;
+    border: 8px solid var(--border);
+}
+
+.creator-contact{
+    display: -ms-flexbox;
+    -ms-flex-direction: row;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    border-radius: 10px;
+    padding: 8px;
+}
+
+.creator-contact img{
+    width: 30px;
+    height: 30px;
+    border-radius: 20px;
+    padding: 7px;
+    border: 6px solid var(--border);
+    transition: .5s;
+    z-index: 2;
+}
+
+.creator-contact a:hover img{
+    transform: scale(1.2);
+    border-color: var(--accent-border);
+}
+
+.creator-contact a:before{
+    color: var(--text);
+    text-decoration: none;
+    background: var(--accent-bg);
 }
