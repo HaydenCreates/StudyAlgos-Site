@@ -5,7 +5,7 @@ import { OffsetRange } from '../../core/ranges/offsetRange.js';
 import { Range } from '../../core/range.js';
 import { ArrayText } from '../../core/text/abstractText.js';
 import { LinesDiff, MovedText } from '../linesDiffComputer.js';
-import { DetailedLineRangeMapping, RangeMapping, lineRangeMappingFromRangeMappings, LineRangeMapping } from '../rangeMapping.js';
+import { RangeMapping, DetailedLineRangeMapping, lineRangeMappingFromRangeMappings, LineRangeMapping } from '../rangeMapping.js';
 import { InfiniteTimeout, DateTimeout, SequenceDiff } from './algorithms/diffAlgorithm.js';
 import { DynamicProgrammingDiffing } from './algorithms/dynamicProgrammingDiffing.js';
 import { MyersDiffAlgorithm } from './algorithms/myersDiffAlgorithm.js';
@@ -24,14 +24,17 @@ class DefaultLinesDiffComputer {
         this.myersDiffingAlgorithm = new MyersDiffAlgorithm();
     }
     computeDiff(originalLines, modifiedLines, options) {
+        return this._computeDiff(originalLines, modifiedLines, options);
+    }
+    _computeDiff(originalLines, modifiedLines, options, rawChanges) {
         if (originalLines.length <= 1 && equals(originalLines, modifiedLines, (a, b) => a === b)) {
             return new LinesDiff([], [], false);
         }
         if (originalLines.length === 1 && originalLines[0].length === 0 || modifiedLines.length === 1 && modifiedLines[0].length === 0) {
+            const rangeMapping = new RangeMapping(new Range(1, 1, originalLines.length, originalLines[originalLines.length - 1].length + 1), new Range(1, 1, modifiedLines.length, modifiedLines[modifiedLines.length - 1].length + 1));
+            rawChanges?.push(rangeMapping);
             return new LinesDiff([
-                new DetailedLineRangeMapping(new LineRange(1, originalLines.length + 1), new LineRange(1, modifiedLines.length + 1), [
-                    new RangeMapping(new Range(1, 1, originalLines.length, originalLines[originalLines.length - 1].length + 1), new Range(1, 1, modifiedLines.length, modifiedLines[modifiedLines.length - 1].length + 1))
-                ])
+                new DetailedLineRangeMapping(new LineRange(1, originalLines.length + 1), new LineRange(1, modifiedLines.length + 1), [rangeMapping])
             ], [], false);
         }
         const timeout = options.maxComputationTimeMs === 0 ? InfiniteTimeout.instance : new DateTimeout(options.maxComputationTimeMs);
@@ -74,7 +77,7 @@ class DefaultLinesDiffComputer {
                 const seq2Offset = seq2LastStart + i;
                 if (originalLines[seq1Offset] !== modifiedLines[seq2Offset]) {
                     // This is because of whitespace changes, diff these lines
-                    const characterDiffs = this.refineDiff(originalLines, modifiedLines, new SequenceDiff(new OffsetRange(seq1Offset, seq1Offset + 1), new OffsetRange(seq2Offset, seq2Offset + 1)), timeout, considerWhitespaceChanges, options);
+                    const characterDiffs = this.refineDiff(originalLines, modifiedLines, new SequenceDiff(new OffsetRange(seq1Offset, seq1Offset + 1), new OffsetRange(seq2Offset, seq2Offset + 1)), timeout, considerWhitespaceChanges, options, rawChanges);
                     for (const a of characterDiffs.mappings) {
                         alignments.push(a);
                     }
@@ -92,7 +95,7 @@ class DefaultLinesDiffComputer {
             scanForWhitespaceChanges(equalLinesCount);
             seq1LastStart = diff.seq1Range.endExclusive;
             seq2LastStart = diff.seq2Range.endExclusive;
-            const characterDiffs = this.refineDiff(originalLines, modifiedLines, diff, timeout, considerWhitespaceChanges, options);
+            const characterDiffs = this.refineDiff(originalLines, modifiedLines, diff, timeout, considerWhitespaceChanges, options, rawChanges);
             if (characterDiffs.hitTimeout) {
                 hitTimeout = true;
             }
@@ -157,14 +160,24 @@ class DefaultLinesDiffComputer {
         });
         return movesWithDiffs;
     }
-    refineDiff(originalLines, modifiedLines, diff, timeout, considerWhitespaceChanges, options) {
+    refineDiff(originalLines, modifiedLines, diff, timeout, considerWhitespaceChanges, options, rawChanges) {
         const lineRangeMapping = toLineRangeMapping(diff);
         const rangeMapping = lineRangeMapping.toRangeMapping2(originalLines, modifiedLines);
         const slice1 = new LinesSliceCharSequence(originalLines, rangeMapping.originalRange, considerWhitespaceChanges);
         const slice2 = new LinesSliceCharSequence(modifiedLines, rangeMapping.modifiedRange, considerWhitespaceChanges);
-        const diffResult = slice1.length + slice2.length < 500
+        const useDynamicProgramming = slice1.length + slice2.length < 500;
+        const diffResult = useDynamicProgramming
             ? this.dynamicProgrammingDiffing.compute(slice1, slice2, timeout)
             : this.myersDiffingAlgorithm.compute(slice1, slice2, timeout);
+        let hitTimeout = diffResult.hitTimeout;
+        if (rawChanges) {
+            // The small-slice display algorithm favors consecutive matches over the longest common subsequence.
+            const rawResult = useDynamicProgramming && !hitTimeout ? this.myersDiffingAlgorithm.compute(slice1, slice2, timeout) : diffResult;
+            hitTimeout ||= rawResult.hitTimeout;
+            for (const change of rawResult.diffs) {
+                rawChanges.push(new RangeMapping(slice1.translateRange(change.seq1Range), slice2.translateRange(change.seq2Range)));
+            }
+        }
         let diffs = diffResult.diffs;
         diffs = optimizeSequenceDiffs(slice1, slice2, diffs);
         diffs = extendDiffsToEntireWordIfAppropriate(slice1, slice2, diffs, (seq, idx) => seq.findWordContaining(idx));
@@ -177,7 +190,7 @@ class DefaultLinesDiffComputer {
         // Assert: result applied on original should be the same as diff applied to original
         return {
             mappings: result,
-            hitTimeout: diffResult.hitTimeout,
+            hitTimeout,
         };
     }
 }

@@ -79,13 +79,13 @@ class ClickLinkGesture extends Disposable {
         this.onCancel = this._onCancel.event;
         this._editor = editor;
         this._extractLineNumberFromMouseEvent = opts?.extractLineNumberFromMouseEvent ?? ((e) => e.target.position ? e.target.position.lineNumber : 0);
-        this._opts = createOptions(this._editor.getOption(86 /* EditorOption.multiCursorModifier */), this._editor.getOption(87 /* EditorOption.mouseMiddleClickAction */));
+        this._opts = createOptions(this._editor.getOption(87 /* EditorOption.multiCursorModifier */), this._editor.getOption(88 /* EditorOption.mouseMiddleClickAction */));
         this._lastMouseMoveEvent = null;
         this._hasTriggerKeyOnMouseDown = false;
         this._lineNumberOnMouseDown = 0;
         this._register(this._editor.onDidChangeConfiguration((e) => {
-            if (e.hasChanged(86 /* EditorOption.multiCursorModifier */) || e.hasChanged(87 /* EditorOption.mouseMiddleClickAction */)) {
-                const newOpts = createOptions(this._editor.getOption(86 /* EditorOption.multiCursorModifier */), this._editor.getOption(87 /* EditorOption.mouseMiddleClickAction */));
+            if (e.hasChanged(87 /* EditorOption.multiCursorModifier */) || e.hasChanged(88 /* EditorOption.mouseMiddleClickAction */)) {
+                const newOpts = createOptions(this._editor.getOption(87 /* EditorOption.multiCursorModifier */), this._editor.getOption(88 /* EditorOption.mouseMiddleClickAction */));
                 if (this._opts.equals(newOpts)) {
                     return;
                 }

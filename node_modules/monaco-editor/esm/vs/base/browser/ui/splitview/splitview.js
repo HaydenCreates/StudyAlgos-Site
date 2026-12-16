@@ -327,6 +327,8 @@ class SplitView extends Disposable {
                     total += proportion;
                 }
                 else {
+                    // A view that keeps its size still keeps within its bounds, such as one restored at a size out of them
+                    item.size = clamp(item.size, item.minimumSize, item.maximumSize);
                     size -= item.size;
                 }
             }
@@ -454,7 +456,11 @@ class SplitView extends Disposable {
         }
         else {
             item.size = size;
-            this.relayout([index], undefined);
+            // Absorb the change by layout priority, like `resizeView` does, so a neighbour with a size of its own is not squeezed (see #334167)
+            const indexes = range(this.viewItems.length).filter(i => i !== index);
+            const lowPriorityIndexes = [...indexes.filter(i => this.viewItems[i].priority === 1 /* LayoutPriority.Low */), index];
+            const highPriorityIndexes = indexes.filter(i => this.viewItems[i].priority === 2 /* LayoutPriority.High */);
+            this.relayout(lowPriorityIndexes, highPriorityIndexes);
         }
     }
     /**
@@ -598,22 +604,26 @@ class SplitView extends Disposable {
                 highPriorityIndexes = [size.index];
             }
             if (!skipLayout) {
-                this.relayout([index], highPriorityIndexes);
-            }
-            if (!skipLayout && typeof size !== 'number' && size.type === 'distribute') {
-                this.distributeViewSizes();
+                const distribute = typeof size !== 'number' && size.type === 'distribute';
+                this.relayout([index], highPriorityIndexes, distribute);
+                if (distribute) {
+                    this.distributeViewSizes();
+                }
             }
         }
         finally {
             this.state = State.Idle;
         }
     }
-    relayout(lowPriorityIndexes, highPriorityIndexes) {
+    relayout(lowPriorityIndexes, highPriorityIndexes, skipLayout = false) {
         const contentSize = this.viewItems.reduce((r, i) => r + i.size, 0);
         this.resize(this.viewItems.length - 1, this.size - contentSize, undefined, lowPriorityIndexes, highPriorityIndexes);
         this.distributeEmptySpace();
-        this.layoutViews();
-        this.saveProportions();
+        // The caller lays the views out again, unless a view depends on this intermediate layout.
+        if (!skipLayout || !this.viewItems.every(item => item.view.pathIndependentLayout)) {
+            this.layoutViews();
+            this.saveProportions();
+        }
     }
     resize(index, delta, sizes = this.viewItems.map(i => i.size), lowPriorityIndexes, highPriorityIndexes, overloadMinDelta = Number.NEGATIVE_INFINITY, overloadMaxDelta = Number.POSITIVE_INFINITY, snapBefore, snapAfter) {
         if (index < 0 || index >= this.viewItems.length) {

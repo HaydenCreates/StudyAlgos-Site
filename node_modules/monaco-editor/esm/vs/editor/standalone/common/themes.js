@@ -2,6 +2,7 @@ import { editorActiveIndentGuide1, editorIndentGuide1 } from '../../common/core/
 import '../../../platform/theme/common/colorUtils.js';
 import '../../../platform/theme/common/colors/baseColors.js';
 import '../../../platform/theme/common/colors/chartsColors.js';
+import '../../../platform/theme/common/colors/confettiColors.js';
 import { editorForeground, editorBackground, editorSelectionHighlight, editorInactiveSelection } from '../../../platform/theme/common/colors/editorColors.js';
 import '../../../platform/theme/common/colors/inputColors.js';
 import '../../../platform/theme/common/colors/listColors.js';

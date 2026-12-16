@@ -20,14 +20,19 @@ let ContextViewHandler = class ContextViewHandler extends Disposable {
     constructor(layoutService) {
         super();
         this.layoutService = layoutService;
-        this.contextView = this._register(new ContextView(this.layoutService.mainContainer, 1 /* ContextViewDOMPosition.ABSOLUTE */));
+        this.contextView = this._register(new ContextView(this.layoutService.mainContainer, 1 /* ContextViewDOMPosition.ABSOLUTE */, {
+            getFallbackContainer: owner => this.layoutService.getContainer(getWindow(owner))
+        }));
         this.layout();
         this._register(layoutService.onDidLayoutContainer(() => this.layout()));
     }
     // ContextView
-    showContextView(delegate, container, shadowRoot) {
+    showContextView(delegate, container, shadowRoot, useWindowContainerForShadowRoot) {
         let domPosition;
-        if (container) {
+        if (container && delegate.hostAsPopover && !useWindowContainerForShadowRoot) {
+            domPosition = shadowRoot ? 5 /* ContextViewDOMPosition.POPOVER_SHADOW */ : 4 /* ContextViewDOMPosition.POPOVER */;
+        }
+        else if (container) {
             if (container === this.layoutService.getContainer(getWindow(container))) {
                 domPosition = 1 /* ContextViewDOMPosition.ABSOLUTE */;
             }
@@ -41,7 +46,8 @@ let ContextViewHandler = class ContextViewHandler extends Disposable {
         else {
             domPosition = 1 /* ContextViewDOMPosition.ABSOLUTE */;
         }
-        this.contextView.setContainer(container ?? this.layoutService.activeContainer, domPosition);
+        const contextViewContainer = useWindowContainerForShadowRoot && container ? this.layoutService.getContainer(getWindow(container)) : container ?? this.layoutService.activeContainer;
+        this.contextView.setContainer(contextViewContainer, domPosition);
         this.contextView.show(delegate);
         const openContextView = {
             close: () => {

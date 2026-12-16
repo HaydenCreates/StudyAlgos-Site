@@ -22,11 +22,11 @@ class ViewCursors extends ViewPart {
     constructor(context) {
         super(context);
         const options = this._context.configuration.options;
-        this._readOnly = options.get(104 /* EditorOption.readOnly */);
+        this._readOnly = options.get(106 /* EditorOption.readOnly */);
         this._cursorBlinking = options.get(32 /* EditorOption.cursorBlinking */);
-        this._cursorStyle = options.get(161 /* EditorOption.effectiveCursorStyle */);
+        this._cursorStyle = options.get(165 /* EditorOption.effectiveCursorStyle */);
         this._cursorSmoothCaretAnimation = options.get(33 /* EditorOption.cursorSmoothCaretAnimation */);
-        this._editContextEnabled = options.get(170 /* EditorOption.effectiveEditContext */);
+        this._editContextEnabled = options.get(174 /* EditorOption.effectiveEditContext */);
         this._selectionIsEmpty = true;
         this._isComposingInput = false;
         this._isVisible = false;
@@ -65,11 +65,11 @@ class ViewCursors extends ViewPart {
     }
     onConfigurationChanged(e) {
         const options = this._context.configuration.options;
-        this._readOnly = options.get(104 /* EditorOption.readOnly */);
+        this._readOnly = options.get(106 /* EditorOption.readOnly */);
         this._cursorBlinking = options.get(32 /* EditorOption.cursorBlinking */);
-        this._cursorStyle = options.get(161 /* EditorOption.effectiveCursorStyle */);
+        this._cursorStyle = options.get(165 /* EditorOption.effectiveCursorStyle */);
         this._cursorSmoothCaretAnimation = options.get(33 /* EditorOption.cursorSmoothCaretAnimation */);
-        this._editContextEnabled = options.get(170 /* EditorOption.effectiveEditContext */);
+        this._editContextEnabled = options.get(174 /* EditorOption.effectiveEditContext */);
         this._updateBlinking();
         this._updateDomClassName();
         this._primaryCursor.onConfigurationChanged(e);

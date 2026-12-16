@@ -123,7 +123,7 @@ let DiffEditorGutter = class DiffEditorGutter extends Disposable {
             },
         }));
         this._register(addDisposableListener(this.elements.gutter, EventType.MOUSE_WHEEL, (e) => {
-            if (this._editors.modified.getOption(117 /* EditorOption.scrollbar */).handleMouseWheel) {
+            if (this._editors.modified.getOption(119 /* EditorOption.scrollbar */).handleMouseWheel) {
                 this._editors.modified.delegateScrollFromMouseWheelEvent(e);
             }
         }, { passive: false }));

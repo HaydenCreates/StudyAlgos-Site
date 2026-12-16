@@ -44,7 +44,7 @@ let StickyLineCandidateProvider = class StickyLineCandidateProvider extends Disp
         this._sessionStore = this._register(new DisposableStore());
         this._updateSoon = this._register(new RunOnceScheduler(() => this.update(), 50));
         this._register(this._editor.onDidChangeConfiguration(e => {
-            if (e.hasChanged(131 /* EditorOption.stickyScroll */)) {
+            if (e.hasChanged(134 /* EditorOption.stickyScroll */)) {
                 this.readConfiguration();
             }
         }));
@@ -55,7 +55,7 @@ let StickyLineCandidateProvider = class StickyLineCandidateProvider extends Disp
      */
     readConfiguration() {
         this._sessionStore.clear();
-        const options = this._editor.getOption(131 /* EditorOption.stickyScroll */);
+        const options = this._editor.getOption(134 /* EditorOption.stickyScroll */);
         if (!options.enabled) {
             return;
         }

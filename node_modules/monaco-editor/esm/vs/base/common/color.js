@@ -385,7 +385,7 @@ class Color {
             CSS.formatHex = formatHex;
             /**
              * Formats the color as #RRGGBBAA
-             * If 'compact' is set, colors without transparancy will be printed as #RRGGBB
+             * If 'compact' is set, colors without transparency will be printed as #RRGGBB
              */
             function formatHexA(color, compact = false) {
                 if (compact && color.rgba.a === 1) {

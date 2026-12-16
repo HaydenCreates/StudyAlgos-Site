@@ -51,6 +51,8 @@ let ContentHoverWidget = class ContentHoverWidget extends ResizableContentWidget
         this.onDidScroll = this._onDidScroll.event;
         this._onContentsChanged = this._register(new Emitter());
         this.onContentsChanged = this._onContentsChanged.event;
+        // Overflow widgets can be hosted outside the editor's DOM context.
+        this._register(contextKeyService.createScoped(this._resizableNode.domNode));
         this._minimumSize = minimumSize;
         this._hoverVisibleKey = EditorContextKeys.hoverVisible.bindTo(contextKeyService);
         this._hoverFocusedKey = EditorContextKeys.hoverFocused.bindTo(contextKeyService);
@@ -225,7 +227,7 @@ let ContentHoverWidget = class ContentHoverWidget extends ResizableContentWidget
         const contentsDomNode = this._hover.contentsDomNode;
         contentsDomNode.style.fontSize = `${fontSize}px`;
         contentsDomNode.style.lineHeight = `${lineHeight / fontSize}`;
-        // eslint-disable-next-line no-restricted-syntax
+        // eslint-disable-next-line eslint-js/no-restricted-syntax
         const codeClasses = Array.prototype.slice.call(this._hover.contentsDomNode.getElementsByClassName('code'));
         codeClasses.forEach(node => this._editor.applyFontInfo(node));
     }

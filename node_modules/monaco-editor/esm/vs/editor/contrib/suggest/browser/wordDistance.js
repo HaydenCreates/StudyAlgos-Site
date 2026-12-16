@@ -11,7 +11,7 @@ class WordDistance {
         distance() { return 0; }
     }; }
     static async create(service, editor) {
-        if (!editor.getOption(134 /* EditorOption.suggest */).localityBonus) {
+        if (!editor.getOption(137 /* EditorOption.suggest */).localityBonus) {
             return WordDistance.None;
         }
         if (!editor.hasModel()) {

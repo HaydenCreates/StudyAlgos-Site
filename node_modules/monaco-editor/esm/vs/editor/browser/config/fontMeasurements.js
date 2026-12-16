@@ -1,4 +1,4 @@
-import { getWindowId } from '../../../base/browser/dom.js';
+import { onDidUnregisterWindow, getWindowId } from '../../../base/browser/dom.js';
 import { PixelRatio } from '../../../base/browser/pixelRatio.js';
 import { Emitter } from '../../../base/common/event.js';
 import { Disposable } from '../../../base/common/lifecycle.js';
@@ -12,11 +12,14 @@ import { FontInfo } from '../../common/config/fontInfo.js';
  *--------------------------------------------------------------------------------------------*/
 class FontMeasurementsImpl extends Disposable {
     constructor() {
-        super(...arguments);
+        super();
         this._cache = new Map();
         this._evictUntrustedReadingsTimeout = -1;
         this._onDidChange = this._register(new Emitter());
         this.onDidChange = this._onDidChange.event;
+        this._register(onDidUnregisterWindow(({ vscodeWindowId }) => {
+            this._cache.delete(vscodeWindowId);
+        }));
     }
     dispose() {
         if (this._evictUntrustedReadingsTimeout !== -1) {
@@ -41,9 +44,9 @@ class FontMeasurementsImpl extends Disposable {
         }
         return cache;
     }
-    _writeToCache(targetWindow, item, value) {
+    _writeToCache(targetWindow, item, value, isRestored) {
         const cache = this._ensureCache(targetWindow);
-        cache.put(item, value);
+        cache.put(item, value, isRestored);
         if (!value.isTrusted && this._evictUntrustedReadingsTimeout === -1) {
             // Try reading again after some time
             this._evictUntrustedReadingsTimeout = targetWindow.setTimeout(() => {
@@ -53,7 +56,10 @@ class FontMeasurementsImpl extends Disposable {
         }
     }
     _evictUntrustedReadings(targetWindow) {
-        const cache = this._ensureCache(targetWindow);
+        const cache = this._cache.get(getWindowId(targetWindow));
+        if (!cache) {
+            return; // The window closed or the font cache was cleared while waiting.
+        }
         const values = cache.getValues();
         let somethingRemoved = false;
         for (const item of values) {
@@ -94,7 +100,7 @@ class FontMeasurementsImpl extends Disposable {
                     maxDigitWidth: Math.max(readConfig.maxDigitWidth, 5),
                 }, false);
             }
-            this._writeToCache(targetWindow, bareFontInfo, readConfig);
+            this._writeToCache(targetWindow, bareFontInfo, readConfig, false);
         }
         return cache.get(bareFontInfo);
     }
@@ -134,13 +140,20 @@ class FontMeasurementsImpl extends Disposable {
             this._createRequest(monospaceTestChars.charAt(i), 1 /* CharWidthRequestType.Italic */, all, monospace);
             this._createRequest(monospaceTestChars.charAt(i), 2 /* CharWidthRequestType.Bold */, all, monospace);
         }
+        if (bareFontInfo.fontFeatureSettings !== EditorFontLigatures.OFF) {
+            const monospaceLigatureTestStrings = ['fi', '<=', '=>', '==='];
+            for (const testString of monospaceLigatureTestStrings) {
+                this._createRequest(testString, 0 /* CharWidthRequestType.Regular */, all, monospace);
+            }
+        }
         readCharWidths(targetWindow, bareFontInfo, all);
         const maxDigitWidth = Math.max(digit0.width, digit1.width, digit2.width, digit3.width, digit4.width, digit5.width, digit6.width, digit7.width, digit8.width, digit9.width);
-        let isMonospace = (bareFontInfo.fontFeatureSettings === EditorFontLigatures.OFF);
+        let isMonospace = true;
         const referenceWidth = monospace[0].width;
         for (let i = 1, len = monospace.length; isMonospace && i < len; i++) {
-            const diff = referenceWidth - monospace[i].width;
-            if (diff < -1e-3 || diff > 0.001) {
+            const request = monospace[i];
+            const diff = referenceWidth * request.chr.length - request.width;
+            if (diff < -5e-3 || diff > 0.005) {
                 isMonospace = false;
                 break;
             }
@@ -176,6 +189,8 @@ class FontMeasurementsImpl extends Disposable {
 }
 class FontMeasurementsCache {
     constructor() {
+        this._wasPopulatedWithRestoredValues = false;
+        this._wasPopulatedWithCurrentSessionValues = false;
         this._keys = Object.create(null);
         this._values = Object.create(null);
     }
@@ -187,10 +202,16 @@ class FontMeasurementsCache {
         const itemId = item.getId();
         return this._values[itemId];
     }
-    put(item, value) {
+    put(item, value, isRestored) {
         const itemId = item.getId();
         this._keys[itemId] = item;
         this._values[itemId] = value;
+        if (isRestored) {
+            this._wasPopulatedWithRestoredValues = true;
+        }
+        else {
+            this._wasPopulatedWithCurrentSessionValues = true;
+        }
     }
     remove(item) {
         const itemId = item.getId();

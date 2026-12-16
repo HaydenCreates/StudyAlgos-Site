@@ -35,6 +35,7 @@ class StandardAutoClosingPairConditional {
         this._neutralCharacterSearched = false;
         this.open = source.open;
         this.close = source.close;
+        this.beforeText = source.beforeText;
         // initially allowed in all tokens
         this._inString = true;
         this._inComment = true;
@@ -55,6 +56,13 @@ class StandardAutoClosingPairConditional {
                 }
             }
         }
+    }
+    shouldAutoCloseBefore(text) {
+        if (!this.beforeText) {
+            return true;
+        }
+        this.beforeText.lastIndex = 0;
+        return this.beforeText.test(text);
     }
     isOK(standardToken) {
         switch (standardToken) {

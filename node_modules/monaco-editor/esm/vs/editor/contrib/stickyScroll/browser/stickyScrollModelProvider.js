@@ -44,7 +44,7 @@ let StickyModelProvider = class StickyModelProvider extends Disposable {
         this._modelPromise = null;
         this._updateScheduler = this._register(new Delayer(300));
         this._updateOperation = this._register(new DisposableStore());
-        switch (this._editor.getOption(131 /* EditorOption.stickyScroll */).defaultModel) {
+        switch (this._editor.getOption(134 /* EditorOption.stickyScroll */).defaultModel) {
             case ModelProvider.OUTLINE_MODEL:
                 this._modelProviders.push(new StickyModelFromCandidateOutlineProvider(this._editor, _languageFeaturesService));
             // fall through

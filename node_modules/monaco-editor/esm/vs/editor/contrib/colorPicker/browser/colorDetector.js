@@ -2,7 +2,7 @@ import { TimeoutTimer, createCancelablePromise } from '../../../../base/common/a
 import { RGBA } from '../../../../base/common/color.js';
 import { onUnexpectedError } from '../../../../base/common/errors.js';
 import { Emitter } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
+import { Disposable, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
 import { StopWatch } from '../../../../base/common/stopwatch.js';
 import { noBreakWhitespace } from '../../../../base/common/strings.js';
 import { DynamicCssRules } from '../../../browser/editorDom.js';
@@ -32,6 +32,8 @@ let ColorDetector = class ColorDetector extends Disposable {
     static { ColorDetector_1 = this; }
     static { this.ID = 'editor.contrib.colorDetector'; }
     static { this.RECOMPUTE_TIME = 1000; } // ms
+    static { this.colorDecoratorInnerWidthInEm = 0.8; }
+    static { this.colorDecoratorMarginInEm = 0.2; }
     constructor(_editor, _configurationService, _languageFeaturesService, languageFeatureDebounceService) {
         super();
         this._editor = _editor;
@@ -42,6 +44,7 @@ let ColorDetector = class ColorDetector extends Disposable {
         this._colorDatas = new Map();
         this._decoratorLimitReporter = this._register(new DecoratorLimitReporter());
         this._colorDecorationClassRefs = this._register(new DisposableStore());
+        this._hasDecoratorSizeProperties = false;
         this._colorDecoratorIds = this._editor.createDecorationsCollection();
         this._ruleFactory = this._register(new DynamicCssRules(this._editor));
         this._debounceInformation = languageFeatureDebounceService.for(_languageFeaturesService.colorProvider, 'Document Colors', { min: ColorDetector_1.RECOMPUTE_TIME });
@@ -54,9 +57,9 @@ let ColorDetector = class ColorDetector extends Disposable {
         this._register(_editor.onDidChangeConfiguration((e) => {
             const prevIsEnabled = this._isColorDecoratorsEnabled;
             this._isColorDecoratorsEnabled = this.isEnabled();
-            this._defaultColorDecoratorsEnablement = this._editor.getOption(167 /* EditorOption.defaultColorDecorators */);
+            this._defaultColorDecoratorsEnablement = this._editor.getOption(171 /* EditorOption.defaultColorDecorators */);
             const updatedColorDecoratorsSetting = prevIsEnabled !== this._isColorDecoratorsEnabled || e.hasChanged(27 /* EditorOption.colorDecoratorsLimit */);
-            const updatedDefaultColorDecoratorsSetting = e.hasChanged(167 /* EditorOption.defaultColorDecorators */);
+            const updatedDefaultColorDecoratorsSetting = e.hasChanged(171 /* EditorOption.defaultColorDecorators */);
             if (updatedColorDecoratorsSetting || updatedDefaultColorDecoratorsSetting) {
                 if (this._isColorDecoratorsEnabled) {
                     this.updateColors();
@@ -69,7 +72,7 @@ let ColorDetector = class ColorDetector extends Disposable {
         this._timeoutTimer = null;
         this._computePromise = null;
         this._isColorDecoratorsEnabled = this.isEnabled();
-        this._defaultColorDecoratorsEnablement = this._editor.getOption(167 /* EditorOption.defaultColorDecorators */);
+        this._defaultColorDecoratorsEnablement = this._editor.getOption(171 /* EditorOption.defaultColorDecorators */);
         this.updateColors();
     }
     isEnabled() {
@@ -100,6 +103,7 @@ let ColorDetector = class ColorDetector extends Disposable {
     updateColors() {
         this.stop();
         if (!this._isColorDecoratorsEnabled) {
+            this.removeAllDecorations();
             return;
         }
         const model = this._editor.getModel();
@@ -168,6 +172,7 @@ let ColorDetector = class ColorDetector extends Disposable {
     updateColorDecorators(colorData) {
         this._colorDecorationClassRefs.clear();
         const decorations = [];
+        const widthInEm = ColorDetector_1.colorDecoratorInnerWidthInEm + 2 * ColorDetector_1.colorDecoratorMarginInEm;
         const limit = this._editor.getOption(27 /* EditorOption.colorDecoratorsLimit */);
         for (let i = 0; i < colorData.length && decorations.length < limit; i++) {
             const { red, green, blue, alpha } = colorData[i].colorInfo.color;
@@ -189,14 +194,36 @@ let ColorDetector = class ColorDetector extends Disposable {
                         content: noBreakWhitespace,
                         inlineClassName: `${ref.className} colorpicker-color-decoration`,
                         inlineClassNameAffectsLetterSpacing: true,
-                        attachedData: ColorDecorationInjectedTextMarker
+                        attachedData: ColorDecorationInjectedTextMarker,
+                        widthInEm,
                     }
                 }
             });
         }
         const limited = limit < colorData.length ? limit : false;
         this._decoratorLimitReporter.update(colorData.length, limited);
+        if (decorations.length > 0) {
+            this.ensureDecoratorSizeProperties();
+        }
         this._colorDecoratorIds.set(decorations);
+    }
+    /**
+     * Custom properties are inherited, so setting them on the editor container restyles every
+     * rendered line. This contribution is created after the first render, so only pay that cost
+     * once the editor actually shows color decorators.
+     */
+    ensureDecoratorSizeProperties() {
+        if (this._hasDecoratorSizeProperties) {
+            return;
+        }
+        this._hasDecoratorSizeProperties = true;
+        const editorDomNode = this._editor.getContainerDomNode();
+        editorDomNode.style.setProperty('--vscode-colorPicker-colorDecoratorWidth', `${ColorDetector_1.colorDecoratorInnerWidthInEm}em`);
+        editorDomNode.style.setProperty('--vscode-colorPicker-colorDecoratorMargin', `${ColorDetector_1.colorDecoratorMarginInEm}em`);
+        this._register(toDisposable(() => {
+            editorDomNode.style.removeProperty('--vscode-colorPicker-colorDecoratorWidth');
+            editorDomNode.style.removeProperty('--vscode-colorPicker-colorDecoratorMargin');
+        }));
     }
     removeAllDecorations() {
         this._editor.removeDecorations(this._decorationsIds);

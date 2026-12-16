@@ -17,6 +17,7 @@ class LanguageFeaturesService {
         this.declarationProvider = new LanguageFeatureRegistry(this._score.bind(this));
         this.implementationProvider = new LanguageFeatureRegistry(this._score.bind(this));
         this.documentSymbolProvider = new LanguageFeatureRegistry(this._score.bind(this));
+        this.structuralDiffProvider = new LanguageFeatureRegistry(this._score.bind(this));
         this.inlayHintsProvider = new LanguageFeatureRegistry(this._score.bind(this));
         this.colorProvider = new LanguageFeatureRegistry(this._score.bind(this));
         this.codeLensProvider = new LanguageFeatureRegistry(this._score.bind(this));

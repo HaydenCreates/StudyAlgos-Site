@@ -30,8 +30,8 @@ class LineNumbersOverlay extends DynamicViewOverlay {
         const lineNumbers = options.get(76 /* EditorOption.lineNumbers */);
         this._renderLineNumbers = lineNumbers.renderType;
         this._renderCustomLineNumbers = lineNumbers.renderFn;
-        this._renderFinalNewline = options.get(109 /* EditorOption.renderFinalNewline */);
-        const layoutInfo = options.get(165 /* EditorOption.layoutInfo */);
+        this._renderFinalNewline = options.get(111 /* EditorOption.renderFinalNewline */);
+        const layoutInfo = options.get(169 /* EditorOption.layoutInfo */);
         this._lineNumbersLeft = layoutInfo.lineNumbersLeft;
         this._lineNumbersWidth = layoutInfo.lineNumbersWidth;
     }

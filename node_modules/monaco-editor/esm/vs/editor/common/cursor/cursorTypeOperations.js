@@ -39,8 +39,8 @@ class TypeOperations {
         }
         return commands;
     }
-    static paste(config, model, selections, text, pasteOnNewLine, multicursorText) {
-        return PasteOperation.getEdits(config, model, selections, text, pasteOnNewLine, multicursorText);
+    static paste(config, model, selections, text, pasteOnNewLine, multicursorText, isBlock = false) {
+        return PasteOperation.getEdits(config, model, selections, text, pasteOnNewLine, multicursorText, isBlock);
     }
     static tab(config, model, selections) {
         return TabOperation.getCommands(config, model, selections);

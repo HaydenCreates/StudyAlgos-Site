@@ -63,14 +63,19 @@ class CursorsController extends Disposable {
     _validateAutoClosedActions() {
         if (this._autoClosedActions.length > 0) {
             const selections = this._cursors.getSelections();
-            for (let i = 0; i < this._autoClosedActions.length; i++) {
-                const autoClosedAction = this._autoClosedActions[i];
-                if (!autoClosedAction.isValid(selections)) {
-                    autoClosedAction.dispose();
-                    this._autoClosedActions.splice(i, 1);
-                    i--;
+            const validActions = [];
+            const invalidActions = [];
+            for (const autoClosedAction of this._autoClosedActions) {
+                if (autoClosedAction.isValid(selections)) {
+                    validActions.push(autoClosedAction);
+                }
+                else {
+                    invalidActions.push(autoClosedAction);
                 }
             }
+            // Disposal fires decoration events whose listeners may re-enter the cursor.
+            this._autoClosedActions = validActions;
+            dispose(invalidActions);
         }
     }
     // ------ some getters/setters
@@ -307,6 +312,9 @@ class CursorsController extends Disposable {
         if (opResult.shouldPushStackElementAfter) {
             this._model.pushStackElement();
         }
+        if (result && opResult.followUp) {
+            this._executeEditOperation(opResult.followUp(this.getSelections()), editReason);
+        }
     }
     _interpretCommandResult(cursorState) {
         if (!cursorState || cursorState.length === 0) {
@@ -370,7 +378,7 @@ class CursorsController extends Disposable {
     }
     executeEdits(eventsCollector, source, edits, cursorStateComputer, reason) {
         let autoClosingIndices = null;
-        if (source === 'snippet') {
+        if (source === 'snippet' || source === 'suggest') {
             autoClosingIndices = this._findAutoClosingPairs(edits);
         }
         if (autoClosingIndices) {
@@ -483,10 +491,10 @@ class CursorsController extends Disposable {
             this._executeEditOperation(TypeOperations.compositionType(this._prevEditOperationType, this.context.cursorConfig, this._model, this.getSelections(), text, replacePrevCharCnt, replaceNextCharCnt, positionDelta), reason);
         }, eventsCollector, source);
     }
-    paste(eventsCollector, text, pasteOnNewLine, multicursorText, source) {
+    paste(eventsCollector, text, pasteOnNewLine, multicursorText, source, isBlock = false) {
         const reason = EditSources.cursor({ kind: 'paste', detailedSource: source });
         this._executeEdit(() => {
-            this._executeEditOperation(TypeOperations.paste(this.context.cursorConfig, this._model, this.getSelections(), text, pasteOnNewLine, multicursorText || []), reason);
+            this._executeEditOperation(TypeOperations.paste(this.context.cursorConfig, this._model, this.getSelections(), text, pasteOnNewLine, multicursorText || [], isBlock), reason);
         }, eventsCollector, source, 4 /* CursorChangeReason.Paste */);
     }
     cut(eventsCollector, source) {
@@ -558,8 +566,10 @@ class AutoClosedAction {
         this._autoClosedEnclosingDecorations = autoClosedEnclosingDecorations;
     }
     dispose() {
-        this._autoClosedCharactersDecorations = this._model.deltaDecorations(this._autoClosedCharactersDecorations, []);
-        this._autoClosedEnclosingDecorations = this._model.deltaDecorations(this._autoClosedEnclosingDecorations, []);
+        this._model.changeDecorations(accessor => {
+            this._autoClosedCharactersDecorations = accessor.deltaDecorations(this._autoClosedCharactersDecorations, []);
+            this._autoClosedEnclosingDecorations = accessor.deltaDecorations(this._autoClosedEnclosingDecorations, []);
+        });
     }
     getAutoClosedCharactersRanges() {
         const result = [];

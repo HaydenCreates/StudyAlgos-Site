@@ -1,4 +1,4 @@
-import { matchesFuzzy } from './filters.js';
+import { matchesFuzzy, emptyMatches } from './filters.js';
 import { ltrim } from './strings.js';
 import { ThemeIcon } from './themables.js';
 
@@ -74,6 +74,9 @@ function matchesFuzzyIconAware(query, target, enableSeparateSubstringMatching = 
     const leadingWhitespaceOffset = text.length - wordToMatchAgainstWithoutIconsTrimmed.length;
     // match on value without icon
     const matches = matchesFuzzy(query, wordToMatchAgainstWithoutIconsTrimmed, enableSeparateSubstringMatching);
+    if (matches === emptyMatches) {
+        return matches;
+    }
     // Map matches back to offsets with icon and trimming
     if (matches) {
         for (const match of matches) {

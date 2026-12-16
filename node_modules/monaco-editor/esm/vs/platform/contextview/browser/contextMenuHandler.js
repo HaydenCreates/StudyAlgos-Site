@@ -1,9 +1,12 @@
+import { getContextMenuAutoSelectItem } from '../../../base/browser/contextmenu.js';
 import { getActiveElement, isHTMLElement, isAncestor, $, addDisposableListener, EventType, getWindow } from '../../../base/browser/dom.js';
 import { StandardMouseEvent } from '../../../base/browser/mouseEvent.js';
 import { Menu } from '../../../base/browser/ui/menu/menu.js';
 import { ActionRunner } from '../../../base/common/actions.js';
 import { isCancellationError } from '../../../base/common/errors.js';
 import { DisposableStore, combinedDisposable } from '../../../base/common/lifecycle.js';
+import { isPopoverDOMPosition } from '../../../base/browser/ui/contextview/contextview.js';
+import { getMenuActionGroupTitle } from '../../actions/common/actions.js';
 import { defaultMenuStyles } from '../../theme/browser/defaultStyles.js';
 
 /*---------------------------------------------------------------------------------------------
@@ -18,6 +21,7 @@ class ContextMenuHandler {
         this.keybindingService = keybindingService;
         this.focusToReturn = null;
         this.lastContainer = null;
+        this.lastHostedAsPopover = false;
         this.block = null;
         this.blockDisposable = null;
         this.options = { blockMouse: true };
@@ -28,7 +32,7 @@ class ContextMenuHandler {
     showContextMenu(delegate) {
         const actions = delegate.getActions();
         if (!actions.length) {
-            return; // Don't render an empty context menu
+            return false; // Don't render an empty context menu
         }
         this.focusToReturn = getActiveElement();
         let menu;
@@ -38,15 +42,19 @@ class ContextMenuHandler {
             canRelayout: false,
             anchorAlignment: delegate.anchorAlignment,
             anchorAxisAlignment: delegate.anchorAxisAlignment,
+            closeAnimation: delegate.closeAnimation,
             layer: delegate.layer,
-            render: (container) => {
+            hostAsPopover: delegate.hostAsPopover,
+            render: (container, context) => {
                 this.lastContainer = container;
+                // A popover-hosted context view handles outside clicks and focus restore itself
+                this.lastHostedAsPopover = !!context && isPopoverDOMPosition(context.domPosition);
                 const className = delegate.getMenuClassName ? delegate.getMenuClassName() : '';
                 if (className) {
                     container.className += ' ' + className;
                 }
                 // Render invisible div to block mouse interaction in the rest of the UI
-                if (this.options.blockMouse) {
+                if (this.options.blockMouse && !this.lastHostedAsPopover) {
                     this.block = container.appendChild($('.context-view-block'));
                     this.block.style.position = 'fixed';
                     this.block.style.cursor = 'initial';
@@ -66,7 +74,8 @@ class ContextMenuHandler {
                     actionViewItemProvider: delegate.getActionViewItem,
                     context: delegate.getActionsContext ? delegate.getActionsContext() : null,
                     actionRunner,
-                    getKeyBinding: delegate.getKeyBinding ? delegate.getKeyBinding : action => this.keybindingService.lookupKeybinding(action.id)
+                    getKeyBinding: delegate.getKeyBinding ? delegate.getKeyBinding : action => this.keybindingService.lookupKeybinding(action.id),
+                    getGroupTitle: getMenuActionGroupTitle,
                 }, defaultMenuStyles);
                 menu.onDidCancel(() => this.contextViewService.hideContextView(true), null, menuDisposables);
                 menu.onDidBlur(() => this.contextViewService.hideContextView(true), null, menuDisposables);
@@ -93,7 +102,15 @@ class ContextMenuHandler {
                 return combinedDisposable(menuDisposables, menu);
             },
             focus: () => {
-                menu?.focus(!!delegate.autoSelectFirstItem);
+                const selection = getContextMenuAutoSelectItem(delegate, actions);
+                if (typeof selection === 'number') {
+                    // The menu adds group headers and removes redundant separators, which can move the selected action
+                    const index = menu?.indexOfAction(actions[selection]) ?? -1;
+                    menu?.focus(index >= 0 ? index : selection);
+                }
+                else {
+                    menu?.focus(selection);
+                }
             },
             onHide: (didCancel) => {
                 delegate.onHide?.(!!didCancel);
@@ -103,12 +120,14 @@ class ContextMenuHandler {
                 }
                 this.blockDisposable?.dispose();
                 this.blockDisposable = null;
-                if (!!this.lastContainer && (getActiveElement() === this.lastContainer || isAncestor(getActiveElement(), this.lastContainer))) {
+                if (!this.lastHostedAsPopover && !!this.lastContainer && (getActiveElement() === this.lastContainer || isAncestor(getActiveElement(), this.lastContainer))) {
                     this.focusToReturn?.focus();
                 }
                 this.lastContainer = null;
+                this.lastHostedAsPopover = false;
             }
-        }, shadowRootElement, !!shadowRootElement);
+        }, shadowRootElement, !!shadowRootElement, delegate.useWindowContainerForShadowRoot);
+        return true;
     }
     onActionRun(e, logTelemetry) {
         if (logTelemetry) {

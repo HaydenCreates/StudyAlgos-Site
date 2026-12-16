@@ -1,5 +1,6 @@
 import { DiffChange } from './diffChange.js';
 import { stringHash } from '../hash.js';
+import { isHighSurrogate, isLowSurrogate, computeCodePoint } from '../strings.js';
 
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
@@ -18,8 +19,66 @@ class StringDiffSequence {
         return characters;
     }
 }
+class CodePointDiffSequence {
+    constructor(source) {
+        let elementCount = 0;
+        for (let offset = 0; offset < source.length;) {
+            const charCode = source.charCodeAt(offset);
+            offset += isHighSurrogate(charCode) && offset + 1 < source.length && isLowSurrogate(source.charCodeAt(offset + 1)) ? 2 : 1;
+            elementCount++;
+        }
+        this.elements = new Int32Array(elementCount);
+        this.offsets = new Int32Array(elementCount + 1);
+        let elementIndex = 0;
+        for (let offset = 0; offset < source.length; elementIndex++) {
+            this.offsets[elementIndex] = offset;
+            const charCode = source.charCodeAt(offset);
+            if (isHighSurrogate(charCode) && offset + 1 < source.length) {
+                const nextCharCode = source.charCodeAt(offset + 1);
+                if (isLowSurrogate(nextCharCode)) {
+                    this.elements[elementIndex] = computeCodePoint(charCode, nextCharCode);
+                    offset += 2;
+                    continue;
+                }
+            }
+            this.elements[elementIndex] = charCode;
+            offset++;
+        }
+        this.offsets[elementCount] = source.length;
+    }
+    getElements() {
+        return this.elements;
+    }
+    getOffset(elementIndex) {
+        return this.offsets[elementIndex];
+    }
+}
 function stringDiff(original, modified, pretty) {
-    return new LcsDiff(new StringDiffSequence(original), new StringDiffSequence(modified)).ComputeDiff(pretty).changes;
+    if (!containsSurrogatePair(original) && !containsSurrogatePair(modified)) {
+        return new LcsDiff(new StringDiffSequence(original), new StringDiffSequence(modified)).ComputeDiff(pretty).changes;
+    }
+    const originalSequence = new CodePointDiffSequence(original);
+    const modifiedSequence = new CodePointDiffSequence(modified);
+    return new LcsDiff(originalSequence, modifiedSequence).ComputeDiff(pretty).changes.map(change => {
+        const originalStart = originalSequence.getOffset(change.originalStart);
+        const originalEnd = originalSequence.getOffset(change.originalStart + change.originalLength);
+        const modifiedStart = modifiedSequence.getOffset(change.modifiedStart);
+        const modifiedEnd = modifiedSequence.getOffset(change.modifiedStart + change.modifiedLength);
+        return {
+            originalStart,
+            originalLength: originalEnd - originalStart,
+            modifiedStart,
+            modifiedLength: modifiedEnd - modifiedStart,
+        };
+    });
+}
+function containsSurrogatePair(value) {
+    for (let i = 0; i + 1 < value.length; i++) {
+        if (isHighSurrogate(value.charCodeAt(i)) && isLowSurrogate(value.charCodeAt(i + 1))) {
+            return true;
+        }
+    }
+    return false;
 }
 //
 // The code below has been ported from a C# implementation in VS

@@ -3,6 +3,7 @@ import { DynamicViewOverlay } from '../../view/dynamicViewOverlay.js';
 import '../../../../platform/theme/common/colorUtils.js';
 import '../../../../platform/theme/common/colors/baseColors.js';
 import '../../../../platform/theme/common/colors/chartsColors.js';
+import '../../../../platform/theme/common/colors/confettiColors.js';
 import { editorSelectionForeground } from '../../../../platform/theme/common/colors/editorColors.js';
 import '../../../../platform/theme/common/colors/inputColors.js';
 import '../../../../platform/theme/common/colors/listColors.js';
@@ -53,7 +54,7 @@ class SelectionsOverlay extends DynamicViewOverlay {
         this._previousFrameVisibleRangesWithStyle = [];
         this._context = context;
         const options = this._context.configuration.options;
-        this._roundedSelection = options.get(115 /* EditorOption.roundedSelection */);
+        this._roundedSelection = options.get(117 /* EditorOption.roundedSelection */);
         this._typicalHalfwidthCharacterWidth = options.get(59 /* EditorOption.fontInfo */).typicalHalfwidthCharacterWidth;
         this._selections = [];
         this._renderResult = null;
@@ -67,7 +68,7 @@ class SelectionsOverlay extends DynamicViewOverlay {
     // --- begin event handlers
     onConfigurationChanged(e) {
         const options = this._context.configuration.options;
-        this._roundedSelection = options.get(115 /* EditorOption.roundedSelection */);
+        this._roundedSelection = options.get(117 /* EditorOption.roundedSelection */);
         this._typicalHalfwidthCharacterWidth = options.get(59 /* EditorOption.fontInfo */).typicalHalfwidthCharacterWidth;
         return true;
     }

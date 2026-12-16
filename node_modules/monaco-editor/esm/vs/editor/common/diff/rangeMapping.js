@@ -4,7 +4,7 @@ import { BugIndicatingError } from '../../../base/common/errors.js';
 import { LineRange } from '../core/ranges/lineRange.js';
 import { Position } from '../core/position.js';
 import { Range } from '../core/range.js';
-import { TextReplacement } from '../core/edits/textEdit.js';
+import { TextEdit, TextReplacement } from '../core/edits/textEdit.js';
 
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
@@ -123,6 +123,16 @@ function isValidLineNumber(lineNumber, lines) {
  * Also contains inner range mappings.
  */
 class DetailedLineRangeMapping extends LineRangeMapping {
+    static toTextEdit(mapping, modified) {
+        const replacements = [];
+        for (const m of mapping) {
+            for (const r of m.innerChanges ?? []) {
+                const replacement = r.toTextEdit(modified);
+                replacements.push(replacement);
+            }
+        }
+        return new TextEdit(replacements);
+    }
     static fromRangeMappings(rangeMappings) {
         const originalRange = LineRange.join(rangeMappings.map(r => LineRange.fromRangeInclusive(r.originalRange)));
         const modifiedRange = LineRange.join(rangeMappings.map(r => LineRange.fromRangeInclusive(r.modifiedRange)));

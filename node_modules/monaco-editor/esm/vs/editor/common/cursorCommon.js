@@ -15,48 +15,48 @@ const autoCloseNever = () => false;
 const autoCloseBeforeWhitespace = (chr) => (chr === ' ' || chr === '\t');
 class CursorConfiguration {
     static shouldRecreate(e) {
-        return (e.hasChanged(165 /* EditorOption.layoutInfo */)
-            || e.hasChanged(148 /* EditorOption.wordSeparators */)
+        return (e.hasChanged(169 /* EditorOption.layoutInfo */)
+            || e.hasChanged(151 /* EditorOption.wordSeparators */)
             || e.hasChanged(45 /* EditorOption.emptySelectionClipboard */)
-            || e.hasChanged(85 /* EditorOption.multiCursorMergeOverlapping */)
-            || e.hasChanged(88 /* EditorOption.multiCursorPaste */)
-            || e.hasChanged(89 /* EditorOption.multiCursorLimit */)
+            || e.hasChanged(86 /* EditorOption.multiCursorMergeOverlapping */)
+            || e.hasChanged(89 /* EditorOption.multiCursorPaste */)
+            || e.hasChanged(90 /* EditorOption.multiCursorLimit */)
             || e.hasChanged(10 /* EditorOption.autoClosingBrackets */)
             || e.hasChanged(11 /* EditorOption.autoClosingComments */)
             || e.hasChanged(15 /* EditorOption.autoClosingQuotes */)
             || e.hasChanged(13 /* EditorOption.autoClosingDelete */)
             || e.hasChanged(14 /* EditorOption.autoClosingOvertype */)
             || e.hasChanged(20 /* EditorOption.autoSurround */)
-            || e.hasChanged(145 /* EditorOption.useTabStops */)
-            || e.hasChanged(141 /* EditorOption.trimWhitespaceOnDelete */)
+            || e.hasChanged(148 /* EditorOption.useTabStops */)
+            || e.hasChanged(144 /* EditorOption.trimWhitespaceOnDelete */)
             || e.hasChanged(59 /* EditorOption.fontInfo */)
-            || e.hasChanged(104 /* EditorOption.readOnly */)
-            || e.hasChanged(147 /* EditorOption.wordSegmenterLocales */)
-            || e.hasChanged(93 /* EditorOption.overtypeOnPaste */));
+            || e.hasChanged(106 /* EditorOption.readOnly */)
+            || e.hasChanged(150 /* EditorOption.wordSegmenterLocales */)
+            || e.hasChanged(95 /* EditorOption.overtypeOnPaste */));
     }
     constructor(languageId, modelOptions, configuration, languageConfigurationService) {
         this.languageConfigurationService = languageConfigurationService;
         this._cursorMoveConfigurationBrand = undefined;
         this._languageId = languageId;
         const options = configuration.options;
-        const layoutInfo = options.get(165 /* EditorOption.layoutInfo */);
+        const layoutInfo = options.get(169 /* EditorOption.layoutInfo */);
         const fontInfo = options.get(59 /* EditorOption.fontInfo */);
-        this.readOnly = options.get(104 /* EditorOption.readOnly */);
+        this.readOnly = options.get(106 /* EditorOption.readOnly */);
         this.tabSize = modelOptions.tabSize;
         this.indentSize = modelOptions.indentSize;
         this.insertSpaces = modelOptions.insertSpaces;
-        this.stickyTabStops = options.get(132 /* EditorOption.stickyTabStops */);
+        this.stickyTabStops = options.get(135 /* EditorOption.stickyTabStops */);
         this.lineHeight = fontInfo.lineHeight;
         this.typicalHalfwidthCharacterWidth = fontInfo.typicalHalfwidthCharacterWidth;
         this.pageSize = Math.max(1, Math.floor(layoutInfo.height / this.lineHeight) - 2);
-        this.useTabStops = options.get(145 /* EditorOption.useTabStops */);
-        this.trimWhitespaceOnDelete = options.get(141 /* EditorOption.trimWhitespaceOnDelete */);
-        this.wordSeparators = options.get(148 /* EditorOption.wordSeparators */);
+        this.useTabStops = options.get(148 /* EditorOption.useTabStops */);
+        this.trimWhitespaceOnDelete = options.get(144 /* EditorOption.trimWhitespaceOnDelete */);
+        this.wordSeparators = options.get(151 /* EditorOption.wordSeparators */);
         this.emptySelectionClipboard = options.get(45 /* EditorOption.emptySelectionClipboard */);
         this.copyWithSyntaxHighlighting = options.get(31 /* EditorOption.copyWithSyntaxHighlighting */);
-        this.multiCursorMergeOverlapping = options.get(85 /* EditorOption.multiCursorMergeOverlapping */);
-        this.multiCursorPaste = options.get(88 /* EditorOption.multiCursorPaste */);
-        this.multiCursorLimit = options.get(89 /* EditorOption.multiCursorLimit */);
+        this.multiCursorMergeOverlapping = options.get(86 /* EditorOption.multiCursorMergeOverlapping */);
+        this.multiCursorPaste = options.get(89 /* EditorOption.multiCursorPaste */);
+        this.multiCursorLimit = options.get(90 /* EditorOption.multiCursorLimit */);
         this.autoClosingBrackets = options.get(10 /* EditorOption.autoClosingBrackets */);
         this.autoClosingComments = options.get(11 /* EditorOption.autoClosingComments */);
         this.autoClosingQuotes = options.get(15 /* EditorOption.autoClosingQuotes */);
@@ -64,8 +64,8 @@ class CursorConfiguration {
         this.autoClosingOvertype = options.get(14 /* EditorOption.autoClosingOvertype */);
         this.autoSurround = options.get(20 /* EditorOption.autoSurround */);
         this.autoIndent = options.get(16 /* EditorOption.autoIndent */);
-        this.wordSegmenterLocales = options.get(147 /* EditorOption.wordSegmenterLocales */);
-        this.overtypeOnPaste = options.get(93 /* EditorOption.overtypeOnPaste */);
+        this.wordSegmenterLocales = options.get(150 /* EditorOption.wordSegmenterLocales */);
+        this.overtypeOnPaste = options.get(95 /* EditorOption.overtypeOnPaste */);
         this.surroundingPairs = {};
         this._electricChars = null;
         this.shouldAutoCloseBefore = {
@@ -241,6 +241,7 @@ class EditOperationResult {
         this.commands = commands;
         this.shouldPushStackElementBefore = opts.shouldPushStackElementBefore;
         this.shouldPushStackElementAfter = opts.shouldPushStackElementAfter;
+        this.followUp = opts.followUp;
     }
 }
 function isQuote(ch) {

@@ -1,4 +1,6 @@
+import { CancellationError } from './errors.js';
 import { Event, Emitter } from './event.js';
+import { toDisposable, DisposableStore } from './lifecycle.js';
 
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
@@ -32,6 +34,65 @@ var CancellationToken;
         isCancellationRequested: true,
         onCancellationRequested: shortcutEvent
     });
+    function throwIfCanceled(token) {
+        if (token.isCancellationRequested) {
+            throw new CancellationError();
+        }
+    }
+    CancellationToken.throwIfCanceled = throwIfCanceled;
+    /**
+     * Cancels when any input is cancelled; the lifetime owns the forwarding subscriptions.
+     * A single distinct active input is returned directly and still reflects cancellation after lifetime disposal.
+     */
+    function any(tokens, lifetime) {
+        if (tokens.some(token => token.isCancellationRequested)) {
+            return CancellationToken.Cancelled;
+        }
+        const active = [...new Set(tokens.filter(token => token !== CancellationToken.None))];
+        if (active.length < 2) {
+            return active[0] ?? CancellationToken.None;
+        }
+        const source = new CancellationTokenSource();
+        lifetime.add(toDisposable(() => {
+            // Cancellation owns emitter disposal until every listener has been notified.
+            if (!source.token.isCancellationRequested) {
+                source.dispose();
+            }
+        }));
+        const listeners = lifetime.add(new DisposableStore());
+        for (const token of active) {
+            listeners.add(token.onCancellationRequested(() => {
+                listeners.dispose();
+                source.cancel();
+            }));
+        }
+        return source.token;
+    }
+    CancellationToken.any = any;
+    /**
+     * Creates a CancellationToken that is tied to the lifetime of the provided AbortSignal.
+     */
+    function fromAbortSignal(signal, lifetime) {
+        if (signal.aborted) {
+            return CancellationToken.Cancelled;
+        }
+        const token = lifetime.add(new MutableToken());
+        lifetime.add(Event.once(Event.fromDOMEventEmitter(signal, 'abort'))(() => token.cancel()));
+        return token;
+    }
+    CancellationToken.fromAbortSignal = fromAbortSignal;
+    /** Creates an AbortSignal that aborts with CancellationError when the token is cancelled. */
+    CancellationToken.toAbortSignal = (token, lifetime) => {
+        if (token === CancellationToken.None) {
+            return new AbortController().signal;
+        }
+        if (token.isCancellationRequested) {
+            return AbortSignal.abort(new CancellationError());
+        }
+        const controller = new AbortController();
+        lifetime.add(token.onCancellationRequested(() => controller.abort(new CancellationError())));
+        return controller.signal;
+    };
 })(CancellationToken || (CancellationToken = {}));
 class MutableToken {
     constructor() {

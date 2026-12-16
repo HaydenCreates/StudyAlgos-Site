@@ -1,6 +1,7 @@
 import { addStandardDisposableListener, $ as $$1, append, getDomNodePagePosition } from '../../../../base/browser/dom.js';
 import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
 import { IMarkdownRendererService } from '../../../../platform/markdown/browser/markdownRenderer.js';
+import { getEditorMarkdownSanitizerConfig } from '../../../browser/editorMarkdownSanitizer.js';
 import { HoverOperation } from './hoverOperation.js';
 import { HoverWidget } from '../../../../base/browser/ui/hover/hoverWidget.js';
 import { GlyphHoverComputer } from './glyphHoverComputer.js';
@@ -62,7 +63,7 @@ let GlyphHoverWidget = class GlyphHoverWidget extends Disposable {
         return null;
     }
     _updateFont() {
-        // eslint-disable-next-line no-restricted-syntax
+        // eslint-disable-next-line eslint-js/no-restricted-syntax
         const codeClasses = Array.prototype.slice.call(this._hover.contentsDomNode.getElementsByClassName('code'));
         codeClasses.forEach(node => this._editor.applyFontInfo(node));
     }
@@ -122,7 +123,7 @@ let GlyphHoverWidget = class GlyphHoverWidget extends Disposable {
         for (const msg of messages) {
             const markdownHoverElement = $('div.hover-row.markdown-hover');
             const hoverContentsElement = append(markdownHoverElement, $('div.hover-contents'));
-            const renderedContents = this._renderDisposeables.add(this._markdownRendererService.render(msg.value, { context: this._editor }));
+            const renderedContents = this._renderDisposeables.add(this._markdownRendererService.render(msg.value, { context: this._editor, sanitizerConfig: getEditorMarkdownSanitizerConfig(this._editor) }));
             hoverContentsElement.appendChild(renderedContents.element);
             fragment.appendChild(markdownHoverElement);
         }

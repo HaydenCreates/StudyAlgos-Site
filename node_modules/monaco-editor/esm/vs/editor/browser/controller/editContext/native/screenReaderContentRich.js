@@ -155,8 +155,8 @@ let RichScreenReaderContent = class RichScreenReaderContent extends Disposable {
         const positionLineData = viewModel.getViewLineRenderingData(viewLineNumber);
         const options = this._context.configuration.options;
         const fontInfo = options.get(59 /* EditorOption.fontInfo */);
-        const stopRenderingLineAfter = options.get(133 /* EditorOption.stopRenderingLineAfter */);
-        const renderControlCharacters = options.get(108 /* EditorOption.renderControlCharacters */);
+        const stopRenderingLineAfter = options.get(136 /* EditorOption.stopRenderingLineAfter */);
+        const renderControlCharacters = options.get(110 /* EditorOption.renderControlCharacters */);
         const fontLigatures = options.get(60 /* EditorOption.fontLigatures */);
         const disableMonospaceOptimizations = options.get(40 /* EditorOption.disableMonospaceOptimizations */);
         const lineDecorations = LineDecoration.filter(positionLineData.inlineDecorations, viewLineNumber, positionLineData.minColumn, positionLineData.maxColumn);
@@ -165,7 +165,7 @@ let RichScreenReaderContent = class RichScreenReaderContent extends Disposable {
         let renderWhitespace;
         const experimentalWhitespaceRendering = options.get(47 /* EditorOption.experimentalWhitespaceRendering */);
         if (experimentalWhitespaceRendering === 'off') {
-            renderWhitespace = options.get(113 /* EditorOption.renderWhitespace */);
+            renderWhitespace = options.get(115 /* EditorOption.renderWhitespace */);
         }
         else {
             renderWhitespace = 'none';

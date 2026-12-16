@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 const diffEditorDefaultOptions = {
     enableSplitViewResizing: true,
+    splitViewDefaultRatio: 0.5,
     renderSideBySide: true,
     renderMarginRevertIcon: true,
     renderGutterMenu: true,
@@ -33,6 +34,7 @@ const diffEditorDefaultOptions = {
     renderSideBySideInlineBreakpoint: 900,
     useInlineViewWhenSpaceIsLimited: true,
     compactMode: false,
+    hideOriginalLineNumbers: false,
 };
 
 export { diffEditorDefaultOptions };

@@ -50,8 +50,16 @@ if (typeof mainWindow.matchMedia === 'function') {
         standalone = matches;
     });
 }
+/**
+ * Returns the titlebar area rect of the given window only while its window
+ * controls overlay is visible. The value is read on every call.
+ */
+function getVisibleWCOTitlebarAreaRect(targetWindow) {
+    const overlay = targetWindow.navigator?.windowControlsOverlay;
+    return overlay?.visible ? overlay.getTitlebarAreaRect() : undefined;
+}
 function getMonacoEnvironment() {
     return globalThis.MonacoEnvironment;
 }
 
-export { addMatchMediaChangeListener, getMonacoEnvironment, getZoomFactor, isAndroid, isChrome, isFirefox, isSafari, isWebKit, isWebkitWebView };
+export { addMatchMediaChangeListener, getMonacoEnvironment, getVisibleWCOTitlebarAreaRect, getZoomFactor, isAndroid, isChrome, isFirefox, isSafari, isWebKit, isWebkitWebView };

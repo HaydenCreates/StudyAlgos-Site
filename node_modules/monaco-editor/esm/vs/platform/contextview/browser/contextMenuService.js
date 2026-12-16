@@ -51,15 +51,17 @@ let ContextMenuService = class ContextMenuService extends Disposable {
     // ContextMenu
     showContextMenu(delegate) {
         delegate = ContextMenuMenuDelegate.transform(delegate, this.menuService, this.contextKeyService);
-        this.contextMenuHandler.showContextMenu({
+        const didShow = this.contextMenuHandler.showContextMenu({
             ...delegate,
             onHide: (didCancel) => {
                 delegate.onHide?.(didCancel);
+                ModifierKeyEmitter.getInstance().resetKeyStatus();
                 this._onDidHideContextMenu.fire();
             }
         });
-        ModifierKeyEmitter.getInstance().resetKeyStatus();
-        this._onDidShowContextMenu.fire();
+        if (didShow) {
+            this._onDidShowContextMenu.fire();
+        }
     }
 };
 ContextMenuService = __decorate([

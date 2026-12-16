@@ -24,6 +24,22 @@ class TextEdit {
         this.replacements = replacements;
         assertFn(() => checkAdjacentItems(replacements, (a, b) => a.range.getEndPosition().isBeforeOrEqual(b.range.getStartPosition())));
     }
+    /**
+     * Joins touching edits and removes empty edits.
+     */
+    normalize() {
+        const replacements = [];
+        for (const r of this.replacements) {
+            if (replacements.length > 0 && replacements[replacements.length - 1].range.getEndPosition().equals(r.range.getStartPosition())) {
+                const last = replacements[replacements.length - 1];
+                replacements[replacements.length - 1] = new TextReplacement(last.range.plusRange(r.range), last.text + r.text);
+            }
+            else if (!r.isEmpty) {
+                replacements.push(r);
+            }
+        }
+        return new TextEdit(replacements);
+    }
     mapPosition(position) {
         let lineDelta = 0;
         let curLine = 0;

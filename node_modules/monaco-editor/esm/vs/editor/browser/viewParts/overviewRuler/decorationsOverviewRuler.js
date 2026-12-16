@@ -15,9 +15,9 @@ class Settings {
     constructor(config, theme) {
         const options = config.options;
         this.lineHeight = options.get(75 /* EditorOption.lineHeight */);
-        this.pixelRatio = options.get(163 /* EditorOption.pixelRatio */);
-        this.overviewRulerLanes = options.get(95 /* EditorOption.overviewRulerLanes */);
-        this.renderBorder = options.get(94 /* EditorOption.overviewRulerBorder */);
+        this.pixelRatio = options.get(167 /* EditorOption.pixelRatio */);
+        this.overviewRulerLanes = options.get(97 /* EditorOption.overviewRulerLanes */);
+        this.renderBorder = options.get(96 /* EditorOption.overviewRulerBorder */);
         const borderColor = theme.getColor(editorOverviewRulerBorder);
         this.borderColor = borderColor ? borderColor.toString() : null;
         this.hideCursor = options.get(68 /* EditorOption.hideCursorInOverviewRuler */);
@@ -28,7 +28,7 @@ class Settings {
         const cursorColorSecondary = theme.getColor(editorMultiCursorSecondaryForeground);
         this.cursorColorSecondary = cursorColorSecondary ? cursorColorSecondary.transparent(0.7).toString() : null;
         this.themeType = theme.type;
-        const minimapOpts = options.get(81 /* EditorOption.minimap */);
+        const minimapOpts = options.get(82 /* EditorOption.minimap */);
         const minimapEnabled = minimapOpts.enabled;
         const minimapSide = minimapOpts.side;
         const themeColor = theme.getColor(editorOverviewRulerBackground);
@@ -42,7 +42,7 @@ class Settings {
         else {
             this.backgroundColor = null;
         }
-        const layoutInfo = options.get(165 /* EditorOption.layoutInfo */);
+        const layoutInfo = options.get(169 /* EditorOption.layoutInfo */);
         const position = layoutInfo.overviewRuler;
         this.top = position.top;
         this.right = position.right;
@@ -175,7 +175,9 @@ class DecorationsOverviewRuler extends ViewPart {
         this._domNode.setClassName('decorationsOverviewRuler');
         this._domNode.setPosition('absolute');
         this._domNode.setLayerHinting(true);
-        this._domNode.setContain('strict');
+        // Not 'strict': with paint containment, Chromium rounds the layer down at fractional zoom,
+        // leaving the last device pixel column unpainted, and the editor text shows through it (#213309)
+        this._domNode.setContain('size');
         this._domNode.setAttribute('aria-hidden', 'true');
         this._updateSettings(false);
         this._tokensColorTrackerListener = TokenizationRegistry.onDidChange((e) => {

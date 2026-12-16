@@ -55,7 +55,7 @@ let EditorMarkdownCodeBlockRenderer = class EditorMarkdownCodeBlockRenderer {
         const content = EditorMarkdownCodeBlockRenderer_1._ttpTokenizer ? EditorMarkdownCodeBlockRenderer_1._ttpTokenizer.createHTML(html) ?? html : html;
         const root = document.createElement('span');
         root.innerHTML = content;
-        // eslint-disable-next-line no-restricted-syntax
+        // eslint-disable-next-line eslint-js/no-restricted-syntax
         const codeElement = root.querySelector('.monaco-tokenized-source');
         if (!isHTMLElement(codeElement)) {
             return document.createElement('span');

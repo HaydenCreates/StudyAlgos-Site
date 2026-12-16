@@ -21,7 +21,7 @@ class PlaceholderTextContribution extends Disposable {
         super();
         this._editor = _editor;
         this._editorObs = observableCodeEditor(this._editor);
-        this._placeholderText = this._editorObs.getOption(100 /* EditorOption.placeholder */);
+        this._placeholderText = this._editorObs.getOption(102 /* EditorOption.placeholder */);
         this._state = derivedOpts({ owner: this, equalsFn: structuralEquals }, reader => {
             const p = this._placeholderText.read(reader);
             if (!p) {

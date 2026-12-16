@@ -33,7 +33,7 @@ class RulersGpu extends ViewPart {
     }
     _updateEntries(reader) {
         const options = this._context.configuration.options;
-        const rulers = options.get(116 /* EditorOption.rulers */);
+        const rulers = options.get(118 /* EditorOption.rulers */);
         const typicalHalfwidthCharacterWidth = options.get(59 /* EditorOption.fontInfo */).typicalHalfwidthCharacterWidth;
         const devicePixelRatio = this._viewGpuContext.devicePixelRatio.read(reader);
         for (let i = 0, len = rulers.length; i < len; i++) {

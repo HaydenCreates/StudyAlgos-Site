@@ -20,7 +20,7 @@ class IPadShowKeyboard extends Disposable {
         }
     }
     update() {
-        const shouldHaveWidget = (!this.editor.getOption(104 /* EditorOption.readOnly */));
+        const shouldHaveWidget = (!this.editor.getOption(106 /* EditorOption.readOnly */));
         if (!this.widget && shouldHaveWidget) {
             this.widget = new ShowKeyboardWidget(this.editor);
         }

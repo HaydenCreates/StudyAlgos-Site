@@ -10,6 +10,7 @@ import { Emitter } from '../../../base/common/event.js';
 import '../../../platform/theme/common/colorUtils.js';
 import '../../../platform/theme/common/colors/baseColors.js';
 import '../../../platform/theme/common/colors/chartsColors.js';
+import '../../../platform/theme/common/colors/confettiColors.js';
 import '../../../platform/theme/common/colors/editorColors.js';
 import '../../../platform/theme/common/colors/inputColors.js';
 import '../../../platform/theme/common/colors/listColors.js';
@@ -18,7 +19,7 @@ import { minimapError, minimapWarning, minimapInfo } from '../../../platform/the
 import '../../../platform/theme/common/colors/miscColors.js';
 import '../../../platform/theme/common/colors/quickpickColors.js';
 import '../../../platform/theme/common/colors/searchColors.js';
-import { ResourceMap, BidirectionalMap } from '../../../base/common/map.js';
+import { BidirectionalMap, ResourceMap } from '../../../base/common/map.js';
 import { diffSets } from '../../../base/common/collections.js';
 import { Iterable } from '../../../base/common/iterator.js';
 
@@ -40,6 +41,7 @@ let MarkerDecorationsService = class MarkerDecorationsService extends Disposable
         super();
         this._markerService = _markerService;
         this._onDidChangeMarker = this._register(new Emitter());
+        this._onDidChangeMarkerLimit = this._register(new Emitter());
         this._suppressedRanges = new ResourceMap();
         this._markerDecorations = new ResourceMap();
         modelService.getModels().forEach(model => this._onModelAdded(model));
@@ -83,8 +85,11 @@ let MarkerDecorationsService = class MarkerDecorationsService extends Disposable
         }
     }
     _updateDecorations(markerDecorations) {
-        // Limit to the first 500 errors/warnings
-        let markers = this._markerService.read({ resource: markerDecorations.model.uri, take: 500 });
+        let markers = this._markerService.read({ resource: markerDecorations.model.uri, take: MarkerDecorations.MAX_MARKER_DECORATIONS_LIMIT + 1 });
+        const isMarkerLimitExceeded = markers.length > MarkerDecorations.MAX_MARKER_DECORATIONS_LIMIT;
+        if (isMarkerLimitExceeded) {
+            markers = markers.slice(0, MarkerDecorations.MAX_MARKER_DECORATIONS_LIMIT);
+        }
         // filter markers from suppressed ranges
         const suppressedRanges = this._suppressedRanges.get(markerDecorations.model.uri);
         if (suppressedRanges) {
@@ -95,6 +100,10 @@ let MarkerDecorationsService = class MarkerDecorationsService extends Disposable
         if (markerDecorations.update(markers)) {
             this._onDidChangeMarker.fire(markerDecorations.model);
         }
+        const isMarkersSourceTruncated = this._markerService.isSourceTruncated(markerDecorations.model.uri);
+        if (markerDecorations.updateMarkerLimit(isMarkersSourceTruncated, isMarkerLimitExceeded)) {
+            this._onDidChangeMarkerLimit.fire(markerDecorations.model);
+        }
     }
 };
 MarkerDecorationsService = __decorate([
@@ -102,10 +111,13 @@ MarkerDecorationsService = __decorate([
     __param(1, IMarkerService)
 ], MarkerDecorationsService);
 class MarkerDecorations extends Disposable {
+    static { this.MAX_MARKER_DECORATIONS_LIMIT = 5000; }
     constructor(model) {
         super();
         this.model = model;
         this._map = new BidirectionalMap();
+        this._isMarkerLimitExceeded = false;
+        this._isMarkersSourceTruncated = false;
         this._register(toDisposable(() => {
             this.model.deltaDecorations([...this._map.values()], []);
             this._map.clear();
@@ -132,6 +144,14 @@ class MarkerDecorations extends Disposable {
         for (let index = 0; index < ids.length; index++) {
             this._map.set(added[index], ids[index]);
         }
+        return true;
+    }
+    updateMarkerLimit(isMarkersSourceTruncated, isMarkerLimitExceeded) {
+        if (this._isMarkersSourceTruncated === isMarkersSourceTruncated && this._isMarkerLimitExceeded === isMarkerLimitExceeded) {
+            return false;
+        }
+        this._isMarkersSourceTruncated = isMarkersSourceTruncated;
+        this._isMarkerLimitExceeded = isMarkerLimitExceeded;
         return true;
     }
     getMarker(decoration) {

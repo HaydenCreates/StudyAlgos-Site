@@ -7,7 +7,7 @@ import { Range } from '../range.js';
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 /**
- * Represents a non-negative length of text in terms of line and column count.
+ * Represents a non-negative length of text in terms of line and UTF-16 column count.
 */
 class TextLength {
     static { this.zero = new TextLength(0, 0); }
@@ -34,7 +34,7 @@ class TextLength {
                 column = 0;
             }
             else {
-                column++;
+                column += c.length;
             }
         }
         return new TextLength(line, column);

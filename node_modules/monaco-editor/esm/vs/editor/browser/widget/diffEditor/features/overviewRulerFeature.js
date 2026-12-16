@@ -1,7 +1,7 @@
 import { h, addStandardDisposableListener, EventType, addDisposableListener } from '../../../../../base/browser/dom.js';
 import { createFastDomNode } from '../../../../../base/browser/fastDomNode.js';
 import { ScrollbarState } from '../../../../../base/browser/ui/scrollbar/scrollbarState.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
+import { Disposable, toDisposable } from '../../../../../base/common/lifecycle.js';
 import '../../../../../base/common/observableInternal/index.js';
 import { appendRemoveOnDispose } from '../utils.js';
 import { Position } from '../../../../common/core/position.js';
@@ -9,6 +9,7 @@ import { OverviewRulerZone } from '../../../../common/viewModel/overviewZoneMana
 import '../../../../../platform/theme/common/colorUtils.js';
 import '../../../../../platform/theme/common/colors/baseColors.js';
 import '../../../../../platform/theme/common/colors/chartsColors.js';
+import '../../../../../platform/theme/common/colors/confettiColors.js';
 import { diffOverviewRulerInserted, defaultInsertColor, diffInserted, diffOverviewRulerRemoved, defaultRemoveColor, diffRemoved } from '../../../../../platform/theme/common/colors/editorColors.js';
 import '../../../../../platform/theme/common/colors/inputColors.js';
 import '../../../../../platform/theme/common/colors/listColors.js';
@@ -51,6 +52,8 @@ let OverviewRulerFeature = class OverviewRulerFeature extends Disposable {
         this._modifiedEditorLayoutInfo = _modifiedEditorLayoutInfo;
         this._themeService = _themeService;
         this.width = OverviewRulerFeature_1.ENTIRE_DIFF_OVERVIEW_WIDTH;
+        this._rootElement.classList.add('has-diff-overview');
+        this._register(toDisposable(() => this._rootElement.classList.remove('has-diff-overview')));
         const currentColorTheme = observableFromEvent(this._themeService.onDidColorThemeChange, () => this._themeService.getColorTheme());
         const currentColors = derived(reader => {
             /** @description colors */
@@ -145,7 +148,7 @@ let OverviewRulerFeature = class OverviewRulerFeature extends Disposable {
                     });
                     const scrollTop = this._editors.modifiedScrollTop.read(reader);
                     const scrollHeight = this._editors.modifiedScrollHeight.read(reader);
-                    const scrollBarOptions = this._editors.modified.getOption(117 /* EditorOption.scrollbar */);
+                    const scrollBarOptions = this._editors.modified.getOption(119 /* EditorOption.scrollbar */);
                     const state = new ScrollbarState(scrollBarOptions.verticalHasArrows ? scrollBarOptions.arrowSize : 0, scrollBarOptions.verticalScrollbarSize, 0, layoutInfo.height, scrollHeight, scrollTop);
                     viewportDomElement.setTop(state.getSliderPosition());
                     viewportDomElement.setHeight(state.getSliderSize());

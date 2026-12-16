@@ -134,8 +134,8 @@ let ContentHoverWidgetWrapper = class ContentHoverWidgetWrapper extends Disposab
         return true;
     }
     _startHoverOperationIfNecessary(anchor, mode, source, shouldFocus, insistOnKeepingHoverVisible) {
-        const currentAnchorEqualToPreviousHover = this._hoverOperation.options && this._hoverOperation.options.anchor.equals(anchor);
-        if (currentAnchorEqualToPreviousHover) {
+        const options = this._hoverOperation.options;
+        if (options?.anchor.equals(anchor) && options.source === source) {
             return;
         }
         this._hoverOperation.cancel();
@@ -230,6 +230,9 @@ let ContentHoverWidgetWrapper = class ContentHoverWidgetWrapper extends Disposab
         if (isContentWidgetResizing) {
             return true;
         }
+        if (this._isMouseOnCodeActionWidget(mouseEvent)) {
+            return true;
+        }
         const anchorCandidates = this._findHoverAnchorCandidates(mouseEvent);
         const anchorCandidatesExist = anchorCandidates.length > 0;
         if (!anchorCandidatesExist) {
@@ -271,6 +274,13 @@ let ContentHoverWidgetWrapper = class ContentHoverWidgetWrapper extends Disposab
         }
         anchorCandidates.sort((a, b) => b.priority - a.priority);
         return anchorCandidates;
+    }
+    _isMouseOnCodeActionWidget(mouseEvent) {
+        const target = mouseEvent.event.browserEvent.target;
+        if (target instanceof Element && !!target.closest('.action-widget')) {
+            return true;
+        }
+        return false;
     }
     _onMouseLeave(e) {
         const editorDomNode = this._editor.getDomNode();
