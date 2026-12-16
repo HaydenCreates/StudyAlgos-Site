@@ -1,0 +1,114 @@
+.home-page{
+    padding: 32px 24px 48px;
+    color: var(--text);
+    background: var(--bg);
+}
+
+.home-title{
+    margin: 24px;
+    text-align: center;
+    padding: 24px;
+}
+
+.link-container{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.link-blocks{
+    display: block;
+    padding: 20px 18px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--accent-bg);
+    box-shadow: var(--shadow);
+    text-decoration: none;
+    color: var(--text);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.link-blocks:hover,
+.link-blocks:focus-visible{ 
+    transform: translateY(-2px);
+    border-color: var(--accent-border);
+    box-shadow: 0 12px 24px rgba(170, 59, 255, 0.15);
+    outline: none;
+}
+
+.link-blocks__header{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.link-blocks__name{
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-h);
+}
+
+.link-blocks__arrow{
+    font-size: 1.5rem;
+    color: var(--accent);
+}
+
+.link-blocks__description{
+    margin: 0 0 16px;
+    line-height: 1.5;
+    color: var(--text);
+}
+
+.about-section{
+    margin-top: 48px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #5d5375;
+    box-shadow: var(--shadow);
+}
+
+.about-section p{
+    color: #ffff;
+    font-size: 1.2rem;
+    line-height: 1.5;
+    margin-bottom: 10px;
+}
+
+.about-section h3{
+    color: #ffff;
+    font-size: 1.25rem;
+    margin-bottom: 10px;
+    display: flex;
+}
+
+.about-creator{
+    margin-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--accent-bg);
+    box-shadow: var(--shadow);
+}
+
+.creator-info{
+    display: flex;
+    flex-direction: reverse-column;
+    align-items: center;
+    gap: 8px;
+    height: auto;
+}
+
+.creator-info img{
+    display:flex;
+    width: 130px;
+    height: 130px; 
+    border-radius: 10%;
+    object-fit: cover;
+    object-position: center;
+}
