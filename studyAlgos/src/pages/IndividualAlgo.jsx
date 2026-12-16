@@ -180,7 +180,7 @@ export function IndividualAlgorithm() {
           <p className="detail-label">Tips</p>
           {tipVisible.map((tip, index) => (
             <div key={index}>
-              <button className="tip-button" onClick={() => handleTipClick(index)}>Tip {index + 1}</button>
+              <button className="tip-button" data-back="Toggle" data-front={`Tip ${index + 1}`} onClick={() => handleTipClick(index)}></button>
               {tipVisible[index][`tip${index + 1}`] && (
                 <p className="tip-message">{tipVisible[index].message}</p>
               )}

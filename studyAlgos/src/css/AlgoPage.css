@@ -164,8 +164,32 @@
   color: white;
   font-weight: bold;
   font-size: 1rem;
+  transition: all .2s;
+  position: relative;
+  padding: 20px 25px;
+  position: relative;
+  top: 0;
   cursor: pointer;
+
+  &:active {
+      top: 3px;
+      box-shadow: 0 2px 0px #6d4c41;
+      transition: all .2s;
+  }
 }
+
+.btn-10 {
+ 
+  margin:0 20px;
+}
+
+ .btn-10:active {
+            top: 3px;
+            box-shadow: 0 2px 0px #6d4c41;
+            transition: all .2s;
+        }
+
+
 
 .hidden-button {
   margin-top: 12px;
@@ -179,6 +203,11 @@
   font-weight: bold;
   font-size: 1rem;
   cursor: pointer;
+  &:active {
+      top: 3px;
+      box-shadow: 0 2px 0px #6d4c41;
+      transition: all .2s;
+  }
 }
 
 .show-btn {
@@ -225,9 +254,50 @@
 .tip-button {
   display: inline-block;
   margin-top: 12px;
-  padding: 8px 16px;
-  color: white;
+	outline: 0;
+	line-height: 40px;
+	position: relative;
+	text-align: center;
+	letter-spacing: 1px;
+	text-decoration: none;
+	text-transform: uppercase;
   border-radius: 8px;
-  background-color: var(--accent);
-  font-weight: 600;
+	
+	&:hover{
+		
+		&:after{
+			transform: translateY(0) rotateX(0);
+		}
+		
+		&:before{
+			transform: translateY(50%) rotateX(90deg);
+		}
+	}
+	
+	&:after{
+		top: 0;
+		left: 0;
+		width: 100%;
+		color: #ffffff;
+		display: block;
+		transition: 0.5s;
+		position: absolute;
+		background: var(--accent-h);
+		content: attr(data-back);
+		transform: translateY(-50%) rotateX(90deg);
+	}
+	
+	&:before{
+		top: 0;
+		left: 0;
+		color: #ffffff;
+		display: block;
+		padding: 0 30px;
+		line-height: 40px;
+		transition: 0.5s;
+		position: relative;
+		background: var(--accent);
+		content: attr(data-front);
+		transform: translateY(0) rotateX(0);
+	}
 }

@@ -1,0 +1,68 @@
+{
+  "twoPointers": {
+    "name": "Two Pointers",
+    "description": "Uses two indexes to scan a sequence or pair candidates without repeatedly searching the full collection.",
+    "code": "function hasPairWithSum(numbers, target) {\n  let left = 0;\n  let right = numbers.length - 1;\n  while (left < right) {\n    const sum = numbers[left] + numbers[right];\n    if (sum === target) return true;\n    if (sum < target) left++;\n    else right--;\n  }\n  return false;\n}",
+    "timeComplexity": "Usually O(n)",
+    "spaceComplexity": "Usually O(1)",
+    "advantages": ["Reduces nested loops", "Uses little extra memory", "Works well for sorted arrays and linked lists"],
+    "disadvantages": ["Often requires sorted input", "Pointer movement rules must be precise", "Not ideal for every combination of candidates"],
+    "applications": ["Pair sums", "Reversing arrays", "Palindrome checks", "Container with most water"],
+    "written": "Place pointers at useful positions and move one or both toward a solution. Update pointers based on whether the current result is too small or too large."
+  },
+  "slidingWindow": {
+    "name": "Sliding Window",
+    "description": "Maintains a range of elements while expanding or shrinking it to evaluate a contiguous subset efficiently.",
+    "code": "function maxSubarraySum(numbers, size) {\n  if (size > numbers.length) return null;\n  let window = 0;\n  for (let i = 0; i < size; i++) window += numbers[i];\n  let maximum = window;\n  for (let i = size; i < numbers.length; i++) {\n    window += numbers[i] - numbers[i - size];\n    maximum = Math.max(maximum, window);\n  }\n  return maximum;\n}",
+    "timeComplexity": "O(n)",
+    "spaceComplexity": "O(1)",
+    "applications": ["Longest substring", "Maximum subarray", "Minimum window", "Moving averages"],
+    "advantages": ["Avoids recomputing overlapping ranges", "Works well for contiguous problems", "Often reduces O(n^2) solutions to O(n)"],
+    "disadvantages": ["Window state can become complicated", "Best suited to ordered contiguous ranges", "May require extra maps or sets"],
+    "written": "Keep a left and right boundary. Add the value entering the window and remove the value leaving it, updating the answer after each valid window."
+  },
+  "fastAndSlowPointers": {
+    "name": "Fast and Slow Pointers",
+    "description": "Moves two pointers at different speeds to detect cycles or find positions in a linked sequence.",
+    "code": "function hasCycle(head) {\n  let slow = head;\n  let fast = head;\n  while (fast && fast.next) {\n    slow = slow.next;\n    fast = fast.next.next;\n    if (slow === fast) return true;\n  }\n  return false;\n}",
+    "timeComplexity": "O(n)",
+    "spaceComplexity": "O(1)",
+    "applications": ["Cycle detection", "Finding the middle of a linked list", "Happy number", "Palindrome linked list"],
+    "advantages": ["Constant extra memory", "Simple cycle detection", "Useful for linked-list positions"],
+    "disadvantages": ["Fast pointer can skip an answer", "Requires careful null checks", "Less useful for random-access arrays"],
+    "written": "Advance one pointer one step and another pointer two steps. In a cycle, the fast pointer eventually catches the slow pointer."
+  },
+  "mergeIntervals": {
+    "name": "Merge Intervals",
+    "description": "Sorts ranges and combines overlapping intervals or performs interval relationships efficiently.",
+    "code": "function mergeIntervals(intervals) {\n  if (intervals.length === 0) return [];\n  intervals.sort((a, b) => a[0] - b[0]);\n  const merged = [intervals[0]];\n  for (let i = 1; i < intervals.length; i++) {\n    const last = merged[merged.length - 1];\n    if (intervals[i][0] <= last[1]) {\n      last[1] = Math.max(last[1], intervals[i][1]);\n    } else {\n      merged.push(intervals[i]);\n    }\n  }\n  return merged;\n}",
+    "timeComplexity": "O(n log n)",
+    "spaceComplexity": "O(n)",
+    "applications": ["Calendar scheduling", "Merging meeting ranges", "Insert interval", "Time-range compression"],
+    "advantages": ["Makes overlap rules explicit", "Produces normalized ranges", "Easy to extend with interval relationships"],
+    "disadvantages": ["Sorting dominates the runtime", "Mutating input intervals can surprise callers", "Boundary rules need to be tested"],
+    "written": "Sort intervals by start time, then compare each interval with the last merged interval. Extend it when the ranges overlap and start a new range otherwise."
+  },
+  "topK": {
+    "name": "Top K Elements",
+    "description": "Keeps only the best K candidates while processing a stream or large collection.",
+    "code": "function largestThree(numbers) {\n  const smallestHeap = [];\n  for (const number of numbers) {\n    smallestHeap.push(number);\n    smallestHeap.sort((a, b) => a - b);\n    if (smallestHeap.length > 3) smallestHeap.shift();\n  }\n  return smallestHeap;\n}",
+    "timeComplexity": "O(n log k)",
+    "spaceComplexity": "O(k)",
+    "applications": ["Top K frequent elements", "K closest points", "Priority scheduling", "Large-file ranking"],
+    "advantages": ["Avoids sorting the entire input", "Uses bounded memory", "Works for streams and large datasets"],
+    "disadvantages": ["Maintaining a heap is easy to implement incorrectly", "Heap ordering depends on whether maximum or minimum is needed", "Not always the simplest solution"],
+    "written": "Maintain a heap containing the K most useful elements seen so far. When a better candidate arrives, remove the current boundary element and insert the candidate."
+  },
+  "monotonicStack": {
+    "name": "Monotonic Stack",
+    "description": "Uses a stack whose values remain in a monotonic increasing or decreasing order to find nearest greater or smaller elements.",
+    "code": "function nextGreaterElements(numbers) {\n  const answer = Array(numbers.length).fill(-1);\n  const stack = [];\n  for (let i = 0; i < numbers.length; i++) {\n    while (stack.length && numbers[stack[stack.length - 1]] < numbers[i]) {\n      answer[stack.pop()] = numbers[i];\n    }\n    stack.push(i);\n  }\n  return answer;\n}",
+    "timeComplexity": "O(n)",
+    "spaceComplexity": "O(n)",
+    "applications": ["Next greater element", "Largest rectangle in histogram", "Daily temperatures", "Stock span"],
+    "advantages": ["Resolves repeated comparisons in linear time", "Retains unresolved candidates", "Useful for nearest-boundary problems"],
+    "disadvantages": ["Stack meaning can be hard to follow", "Equal values require careful handling", "It is less obvious than nested loops"],
+    "written": "Push indexes or values while preserving monotonic order. When the order is violated, pop candidates and resolve their answer before processing the current element."
+  }
+}

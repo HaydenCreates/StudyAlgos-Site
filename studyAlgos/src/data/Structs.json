@@ -1,0 +1,68 @@
+{
+  "array": {
+    "name": "Array",
+    "description": "A contiguous collection of elements that stores values at numbered indexes.",
+    "code": "const values = [10, 20, 30];\nvalues.push(40);\nconsole.log(values[1]); // 20",
+    "timeComplexity": "Lookup O(1), insert/delete O(n)",
+    "spaceComplexity": "O(n)",
+    "advantages": ["Fast indexed access", "Memory-efficient contiguous storage", "Simple iteration and cache-friendly access"],
+    "disadvantages": ["Insertion and deletion may shift elements", "Fixed size in some languages", "Growing a full array can require copying"],
+    "applications": ["Buffers and lists", "Implementing stacks and queues", "Lookup tables", "Matrices and grids"],
+    "written": "An array maps an index directly to an element position, making random access fast. Operations that change its length or insert in the middle can require shifting elements."
+  },
+  "linkedList": {
+    "name": "Linked List",
+    "description": "A sequence of nodes where each node stores a value and a reference to the next node.",
+    "code": "class Node {\n  constructor(value, next = null) {\n    this.value = value;\n    this.next = next;\n  }\n}\n\nconst head = new Node(10, new Node(20, new Node(30)));",
+    "timeComplexity": "Lookup O(n), insert/delete O(1) with a node reference",
+    "spaceComplexity": "O(n)",
+    "advantages": ["Efficient insertion and deletion with a known node", "No resizing or shifting", "Can grow and shrink dynamically"],
+    "disadvantages": ["No direct indexed access", "Extra memory for references", "Poor cache locality"],
+    "applications": ["Queues and deques", "Undo histories", "Adjacency lists", "Operating-system data structures"],
+    "written": "Linked lists follow references from one node to the next. They are useful when insertions and removals are frequent, but searching requires traversal from the head."
+  },
+  "stack": {
+    "name": "Stack",
+    "description": "A last-in, first-out collection where elements are added and removed from the top.",
+    "code": "class Stack {\n  constructor() { this.items = []; }\n  push(value) { this.items.push(value); }\n  pop() { return this.items.pop(); }\n  peek() { return this.items[this.items.length - 1]; }\n}",
+    "timeComplexity": "Push/pop/peek O(1)",
+    "spaceComplexity": "O(n)",
+    "advantages": ["Simple and predictable", "Constant-time core operations", "Naturally represents nested work"],
+    "disadvantages": ["Only the top element is accessible", "Not suitable for searching efficiently", "Capacity can be limited in array implementations"],
+    "applications": ["Function call stacks", "Undo/redo", "Expression evaluation", "Depth-first search"],
+    "written": "A stack restricts access to its top element. The most recently inserted item is the first item removed, following the LIFO rule."
+  },
+  "queue": {
+    "name": "Queue",
+    "description": "A first-in, first-out collection where elements are added at the back and removed from the front.",
+    "code": "class Queue {\n  constructor() { this.items = []; }\n  enqueue(value) { this.items.push(value); }\n  dequeue() { return this.items.shift(); }\n  peek() { return this.items[0]; }\n}",
+    "timeComplexity": "Enqueue/dequeue O(1) with a linked list or circular array",
+    "spaceComplexity": "O(n)",
+    "advantages": ["Preserves arrival order", "Efficient for scheduling and processing", "Simple FIFO semantics"],
+    "disadvantages": ["Array shift can be slow", "Random access is unnecessary and unavailable", "Queues can fill if producers outpace consumers"],
+    "applications": ["Task scheduling", "Printers and request processing", "Breadth-first search", "Message queues"],
+    "written": "A queue processes elements in arrival order. Add to the rear, remove from the front, and keep a clear pointer or reference for both ends."
+  },
+  "hashTable": {
+    "name": "Hash Table",
+    "description": "A key-value structure that uses a hash function to place entries into buckets for expected fast lookup.",
+    "code": "const table = new Map();\ntable.set(\"alice\", 25);\ntable.set(\"bob\", 31);\nconsole.log(table.get(\"alice\")); // 25",
+    "timeComplexity": "Average O(1), worst case O(n)",
+    "spaceComplexity": "O(n)",
+    "advantages": ["Very fast average-case lookup", "Efficient inserts and deletes", "Natural key-value representation"],
+    "disadvantages": ["Poor worst-case behavior with many collisions", "Iteration order is not guaranteed", "Keys require a suitable hash function"],
+    "applications": ["Caching", "Dictionaries and symbol tables", "Database indexes", "Duplicate detection"],
+    "written": "A hash table converts a key into a bucket index. Collisions require resolution, such as chaining or open addressing, to preserve every key-value pair."
+  },
+  "binarySearchTree": {
+    "name": "Binary Search Tree",
+    "description": "A binary tree where each node's left subtree contains smaller keys and its right subtree contains larger keys.",
+    "code": "class TreeNode {\n  constructor(value) {\n    this.value = value;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction search(root, target) {\n  if (!root) return false;\n  if (target === root.value) return true;\n  return target < root.value\n    ? search(root.left, target)\n    : search(root.right, target);\n}",
+    "timeComplexity": "Average O(log n), worst case O(n)",
+    "spaceComplexity": "O(n)",
+    "advantages": ["Supports ordered traversal", "Dynamic insertions and deletions", "Average search, insert, and delete are fast"],
+    "disadvantages": ["Can become unbalanced", "Worst-case operations can degrade to O(n)", "More complex than an array or hash table"],
+    "applications": ["Ordered data sets", "Database indexes", "Autocomplete systems", "Range queries"],
+    "written": "At each node, compare the target with the stored key and move left or right. Keeping the tree balanced is important for preserving logarithmic performance."
+  }
+}
