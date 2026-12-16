@@ -77,11 +77,8 @@ export function IndividualAlgorithm() {
     for (const tc of testCases) {
       try {
         let code = userCode; // Use the user's code for execution
-        //setOutput(''); // Clear previous output2
-        JSON.stringify(tc.input); // Ensure input is a string representation of the array
-
-        const input = JSON.parse(tc.input); // Get the input part of the array at each index
-        code += `\n ${algorithm.className}(${JSON.stringify(input)});`; // Append the function call with the input to the user's code
+        const input = JSON.parse(tc.input);
+        code += `\nreturn ${algorithm.className}(${JSON.stringify(input)});`;
         // ^ need to ensure the function name matches the user's implementation
         
         const outputs = new Function(code)(); // Execute the user's code
@@ -151,7 +148,7 @@ export function IndividualAlgorithm() {
                 height="400px"
                 width="100%"
                 defaultLanguage="java"
-                defaultValue=""
+                    defaultValue=''
                 theme="vs-dark"
                 onChange={handleUserCodeChange} 
                 options={{

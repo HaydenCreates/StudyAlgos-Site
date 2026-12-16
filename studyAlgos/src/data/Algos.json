@@ -3,7 +3,7 @@
         "name": "Bubble Sort",
         "className": "bubbleSort",
         "description": "Bubble sort is a simple sorting algorithm that repeatedly steps through the list, compares adjacent elements and swaps them if they are in the wrong order. The pass through the list is repeated until the list is sorted.",
-        "code": "public class BubbleSort {\n    void bubbleSort(int arr[]) {\n        int n = arr.length;\n        for (int i = 0; i < n - 1; i++) {\n            for (int j = 0; j < n - i - 1; j++) {\n                if (arr[j] > arr[j + 1]) {\n                    int temp = arr[j];\n                    arr[j] = arr[j + 1];\n                    arr[j + 1] = temp;\n                }\n            }\n        }\n    }\n}",
+        "code": "function bubbleSort(arr) {\n    const n = arr.length;\n    for (let i = 0; i < n - 1; i++) {\n        for (let j = 0; j < n - i - 1; j++) {\n            if (arr[j] > arr[j + 1]) {\n                const temp = arr[j];\n                arr[j] = arr[j + 1];\n                arr[j + 1] = temp;\n            }\n        }\n    }\n    return arr;\n}",
         "timeComplexity": "O(n^2)",
         "spaceComplexity": "O(1)",
         "advantages": [
@@ -19,13 +19,14 @@
             "Educational purposes to introduce basic sorting concepts.",
             "Small datasets where simplicity is preferred over performance.",
             "Detecting small errors or near-sorted arrays (with optimized early exit)."
-        ]
+        ],
+        "written": "Compare adjacent elements and swap them if they are in the wrong order. Repeat this process for each element until the entire array is sorted."
     },
     "insertionSort": {
         "className": "insertionSort",
         "name": "Insertion Sort",
         "description": "Insertion sort is a simple sorting algorithm that builds the final sorted array one item at a time.",
-        "code": "public class InsertionSort {\n    void sort(int arr[]) {\n        int n = arr.length;\n        for (int i = 1; i < n; ++i) {\n            int key = arr[i];\n            int j = i - 1;\n            while (j >= 0 && arr[j] > key) {\n                arr[j + 1] = arr[j];\n                j = j - 1;\n            }\n            arr[j + 1] = key;\n        }\n    }\n}",
+        "code": "function insertionSort(arr) {\n    for (let i = 1; i < arr.length; i++) {\n        const key = arr[i];\n        let j = i - 1;\n        while (j >= 0 && arr[j] > key) {\n            arr[j + 1] = arr[j];\n            j--;\n        }\n        arr[j + 1] = key;\n    }\n    return arr;\n}",
         "timeComplexity": "O(n^2)",
         "spaceComplexity": "O(1)",
         "advantages": [
@@ -50,7 +51,7 @@
         "className": "binarySearch",
         "name": "Binary Search",
         "description": "Binary search is a fast search algorithm that finds the position of a target value within a sorted array by repeatedly dividing the search interval in half.",
-        "code": "static int binarySearch(int arr[], int x) {\n    int low = 0, high = arr.length - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (arr[mid] == x) return mid;\n        if (arr[mid] < x) low = mid + 1;\n        else high = mid - 1;\n    }\n    return -1;\n}",
+        "code": "function binarySearch(arr, target) {\n    let low = 0;\n    let high = arr.length - 1;\n    while (low <= high) {\n        const mid = Math.floor(low + (high - low) / 2);\n        if (arr[mid] === target) return mid;\n        if (arr[mid] < target) low = mid + 1;\n        else high = mid - 1;\n    }\n    return -1;\n}",
         "timeComplexity": "O(log n)",
         "spaceComplexity": "O(log n)",
         "advantages": [
@@ -80,7 +81,7 @@
         "className": "breadthFirstSearch",
         "name": "Breadth-First Search",
         "description": "Breadth First Search (BFS) is an algorithm for traversing or searching tree or graph data structures by exploring neighbor nodes at the present depth level first.",
-        "code": "static ArrayList<Integer> bfs(ArrayList<ArrayList<Integer>> adj) {\n    int V = adj.size();\n    boolean[] visited = new boolean[V];\n    ArrayList<Integer> res = new ArrayList<>();\n    int src = 0;\n    Queue<Integer> q = new LinkedList<>();\n    visited[src] = true;\n    q.add(src);\n    while (!q.isEmpty()) {\n        int curr = q.poll();\n        res.add(curr);\n        for (int x : adj.get(curr)) {\n            if (!visited[x]) {\n                visited[x] = true;\n                q.add(x);\n            }\n        }\n    }\n    return res;\n}",
+        "code": "function breadthFirstSearch(adjacencyList) {\n    if (adjacencyList.length === 0) return [];\n    const visited = new Set([0]);\n    const queue = [0];\n    const result = [];\n    while (queue.length > 0) {\n        const current = queue.shift();\n        result.push(current);\n        for (const neighbor of adjacencyList[current]) {\n            if (!visited.has(neighbor)) {\n                visited.add(neighbor);\n                queue.push(neighbor);\n            }\n        }\n    }\n    return result;\n}",
         "timeComplexity": "O(V + E)",
         "spaceComplexity": "O(V)",
         "advantages": [
@@ -104,7 +105,7 @@
         "className": "mergeSort",
         "name": "Merge Sort",
         "description": "Merge sort is an efficient, stable, and comparison-based sorting algorithm that divides the input array into halves, recursively sorts them, and merges the results.",
-        "code": "static void mergeSort(int arr[], int l, int r){\n    if (l < r) {\n        int m = l + (r - l) / 2;\n        mergeSort(arr, l, m);\n        mergeSort(arr, m + 1, r);\n        merge(arr, l, m, r);\n    }\n}",
+        "code": "function mergeSort(arr) {\n    if (arr.length <= 1) return arr;\n    const middle = Math.floor(arr.length / 2);\n    const left = mergeSort(arr.slice(0, middle));\n    const right = mergeSort(arr.slice(middle));\n    const merged = [];\n    let leftIndex = 0;\n    let rightIndex = 0;\n    while (leftIndex < left.length && rightIndex < right.length) {\n        if (left[leftIndex] <= right[rightIndex]) merged.push(left[leftIndex++]);\n        else merged.push(right[rightIndex++]);\n    }\n    return merged.concat(left.slice(leftIndex), right.slice(rightIndex));\n}",
         "timeComplexity": "O(n log n)",
         "spaceComplexity": "O(n)",
         "advantages": [
@@ -132,7 +133,7 @@
         "className": "quickSort",
         "name": "Quick Sort",
         "description": "Quick sort is an efficient, in-place sorting algorithm that uses a divide-and-conquer approach by partitioning elements around a pivot.",
-        "code": "static void quickSort(int[] arr, int low, int high) {\n    if (low < high) {\n        int pi = partition(arr, low, high);\n        quickSort(arr, low, pi - 1);\n        quickSort(arr, pi + 1, high);\n    }\n}",
+        "code": "function quickSort(arr) {\n    function sort(low, high) {\n        if (low >= high) return;\n        const pivot = arr[high];\n        let partitionIndex = low;\n        for (let i = low; i < high; i++) {\n            if (arr[i] <= pivot) {\n                [arr[i], arr[partitionIndex]] = [arr[partitionIndex], arr[i]];\n                partitionIndex++;\n            }\n        }\n        [arr[partitionIndex], arr[high]] = [arr[high], arr[partitionIndex]];\n        sort(low, partitionIndex - 1);\n        sort(partitionIndex + 1, high);\n    }\n    sort(0, arr.length - 1);\n    return arr;\n}",
         "timeComplexity": "O(n log n)",
         "spaceComplexity": "O(n)",
         "advantages": [
@@ -160,16 +161,37 @@
     "greedyAlgorithm": {
         "className": "greedyAlgorithm",
         "name": "Greedy Algorithm",
-        "description": "Greedy algorithms are a class of algorithms that make locally optimal choices at each step with the hope of finding a global optimum.",
+        "description": "Greedy algorithms are a class of algorithms that make locally optimal choices at each step with the hope of finding a global optimum. This has no offical implementation since it is problem specific.",
+        "code": "function greedyAlgorithm(problem) {\n    let solution = [];\n    while (!problem.isSolved()) {\n        const choice = problem.getBestChoice();\n        solution.push(choice);\n        problem.updateState(choice);\n    }\n    return solution;\n}",
         "timeComplexity": "Varies depending on the problem",
         "spaceComplexity": "Varies depending on the problem",
+        "advantages": [
+            "Simple and easy to implement.",
+            "Often provides good approximations for optimization problems.",
+            "Can be efficient in terms of time complexity for certain problems."
+        ],
+        "disadvantages": [
+            "Does not always guarantee an optimal solution.",
+            "May require sorting or additional preprocessing.",
+            "Problem-specific and may not be applicable to all scenarios."
+        ],
+        "applications": [
+            "Activity Selection Problem",
+            "Huffman Coding",
+            "Minimum Spanning Tree (Prim's and Kruskal's algorithms)",
+            "Dijkstra's Shortest Path Algorithm",
+            "Fractional Knapsack Problem",
+            "Job Scheduling",
+            "Set Cover Problem",
+            "Coin Change Problem (for certain denominations)"
+        ],
         "written": "Sometimes has to sort the array to get the optimal choice at each step. After making a choice, they have to check for constraints."
     },
     "depthFirstSearch": {
         "className": "depthFirstSearch",
         "name": "Depth-First Search",
         "description": "Depth First Search (DFS) is an algorithm for traversing or searching tree or graph data structures by exploring as far as possible along each branch before backtracking.",
-        "code": "static void dfsRec(ArrayList<ArrayList<Integer>> adj, boolean[] visited, int s, ArrayList<Integer> res) {\n    visited[s] = true;\n    res.add(s);\n    for (int i : adj.get(s)) {\n        if (!visited[i]) {\n            dfsRec(adj, visited, i, res);\n        }\n    }\n}",
+        "code": "function depthFirstSearch(adjacencyList) {\n    if (adjacencyList.length === 0) return [];\n    const visited = new Set();\n    const result = [];\n    function visit(vertex) {\n        visited.add(vertex);\n        result.push(vertex);\n        for (const neighbor of adjacencyList[vertex]) {\n            if (!visited.has(neighbor)) visit(neighbor);\n        }\n    }\n    visit(0);\n    return result;\n}",
         "timeComplexity": "O(V + E)",
         "spaceComplexity": "O(V + E)",
         "advantages": [
