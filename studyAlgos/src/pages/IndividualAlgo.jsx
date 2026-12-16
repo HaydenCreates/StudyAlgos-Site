@@ -77,10 +77,11 @@ export function IndividualAlgorithm() {
     for (const tc of testCases) {
       try {
         let code = userCode; // Use the user's code for execution
-        //setOutput(''); // Cle$ar previous output
+        //setOutput(''); // Clear previous output2
+        JSON.stringify(tc.input); // Ensure input is a string representation of the array
 
         const input = JSON.parse(tc.input); // Get the input part of the array at each index
-        code += `\nreturn ${algorithm.name}(${JSON.stringify(input)});`; // Append the function call with input to the user's code 
+        code += `\n ${algorithm.className}(${JSON.stringify(input)});`; // Append the function call with the input to the user's code
         // ^ need to ensure the function name matches the user's implementation
         
         const outputs = new Function(code)(); // Execute the user's code
@@ -200,16 +201,21 @@ export function IndividualAlgorithm() {
         <div className= "adv-dis">
           <p className="detail-label">Advantages and Disadvantages</p>
           <ul>
-            <li>Advantage 1</li>
-            <li>Disadvantage 1</li>
+            {algorithm.advantages && algorithm.advantages.map((advantage, index) => (
+              <li key={index}>{advantage}</li>
+            ))}
+            {algorithm.disadvantages && algorithm.disadvantages.map((disadvantage, index) => (
+              <li key={index}>{disadvantage}</li>
+            ))}
           </ul>
         </div>
         
         <div className= "applications">
           <p className="detail-label">Applications</p>
           <ul>
-            <li>Application 1</li>
-            <li>Application 2</li>
+            {algorithm.applications && algorithm.applications.map((application, index) => (
+              <li key={index}>{application}</li>
+            ))}
           </ul>
         </div>
 

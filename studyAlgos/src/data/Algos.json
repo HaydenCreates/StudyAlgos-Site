@@ -1,6 +1,7 @@
 {
     "bubbleSort": {
         "name": "Bubble Sort",
+        "className": "bubbleSort",
         "description": "Bubble sort is a simple sorting algorithm that repeatedly steps through the list, compares adjacent elements and swaps them if they are in the wrong order. The pass through the list is repeated until the list is sorted.",
         "code": "public class BubbleSort {\n    void bubbleSort(int arr[]) {\n        int n = arr.length;\n        for (int i = 0; i < n - 1; i++) {\n            for (int j = 0; j < n - i - 1; j++) {\n                if (arr[j] > arr[j + 1]) {\n                    int temp = arr[j];\n                    arr[j] = arr[j + 1];\n                    arr[j + 1] = temp;\n                }\n            }\n        }\n    }\n}",
         "timeComplexity": "O(n^2)",
@@ -21,6 +22,7 @@
         ]
     },
     "insertionSort": {
+        "className": "insertionSort",
         "name": "Insertion Sort",
         "description": "Insertion sort is a simple sorting algorithm that builds the final sorted array one item at a time.",
         "code": "public class InsertionSort {\n    void sort(int arr[]) {\n        int n = arr.length;\n        for (int i = 1; i < n; ++i) {\n            int key = arr[i];\n            int j = i - 1;\n            while (j >= 0 && arr[j] > key) {\n                arr[j + 1] = arr[j];\n                j = j - 1;\n            }\n            arr[j + 1] = key;\n        }\n    }\n}",
@@ -45,6 +47,7 @@
         "written": "Assume that the first element is already in place. Select the next element as the 'key' and check if they are in order, comparing backwards from the current point."
     },
     "binarySearch": {
+        "className": "binarySearch",
         "name": "Binary Search",
         "description": "Binary search is a fast search algorithm that finds the position of a target value within a sorted array by repeatedly dividing the search interval in half.",
         "code": "static int binarySearch(int arr[], int x) {\n    int low = 0, high = arr.length - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (arr[mid] == x) return mid;\n        if (arr[mid] < x) low = mid + 1;\n        else high = mid - 1;\n    }\n    return -1;\n}",
@@ -74,6 +77,7 @@
         "written": "Get the array's first, middle, and last values and compare them with the key. Depending on the value, if > middle value it would be on right; if < middle, it would be on the left. Reset min, mid, and max values accordingly."
     },
     "breadthFirstSearch": {
+        "className": "breadthFirstSearch",
         "name": "Breadth-First Search",
         "description": "Breadth First Search (BFS) is an algorithm for traversing or searching tree or graph data structures by exploring neighbor nodes at the present depth level first.",
         "code": "static ArrayList<Integer> bfs(ArrayList<ArrayList<Integer>> adj) {\n    int V = adj.size();\n    boolean[] visited = new boolean[V];\n    ArrayList<Integer> res = new ArrayList<>();\n    int src = 0;\n    Queue<Integer> q = new LinkedList<>();\n    visited[src] = true;\n    q.add(src);\n    while (!q.isEmpty()) {\n        int curr = q.poll();\n        res.add(curr);\n        for (int x : adj.get(curr)) {\n            if (!visited[x]) {\n                visited[x] = true;\n                q.add(x);\n            }\n        }\n    }\n    return res;\n}",
@@ -97,6 +101,7 @@
         "written": "From the source node, go layer by layer to find correct node. Start from those adjacent to the source, then the node adjacent to the nodes just checked."
     },
     "mergeSort": {
+        "className": "mergeSort",
         "name": "Merge Sort",
         "description": "Merge sort is an efficient, stable, and comparison-based sorting algorithm that divides the input array into halves, recursively sorts them, and merges the results.",
         "code": "static void mergeSort(int arr[], int l, int r){\n    if (l < r) {\n        int m = l + (r - l) / 2;\n        mergeSort(arr, l, m);\n        mergeSort(arr, m + 1, r);\n        merge(arr, l, m, r);\n    }\n}",
@@ -124,6 +129,7 @@
         "written": "Divide the array into two until they are each its own element (size = 1). Merge each by comparing the minimum of each sub array."
     },
     "quickSort": {
+        "className": "quickSort",
         "name": "Quick Sort",
         "description": "Quick sort is an efficient, in-place sorting algorithm that uses a divide-and-conquer approach by partitioning elements around a pivot.",
         "code": "static void quickSort(int[] arr, int low, int high) {\n    if (low < high) {\n        int pi = partition(arr, low, high);\n        quickSort(arr, low, pi - 1);\n        quickSort(arr, pi + 1, high);\n    }\n}",
@@ -152,6 +158,7 @@
         "written": "Choose a Pivot and partition the array around the pivot so all elements smaller are on its left and all elements greater are on its right. Recursively call the same process."
     },
     "greedyAlgorithm": {
+        "className": "greedyAlgorithm",
         "name": "Greedy Algorithm",
         "description": "Greedy algorithms are a class of algorithms that make locally optimal choices at each step with the hope of finding a global optimum.",
         "timeComplexity": "Varies depending on the problem",
@@ -159,6 +166,7 @@
         "written": "Sometimes has to sort the array to get the optimal choice at each step. After making a choice, they have to check for constraints."
     },
     "depthFirstSearch": {
+        "className": "depthFirstSearch",
         "name": "Depth-First Search",
         "description": "Depth First Search (DFS) is an algorithm for traversing or searching tree or graph data structures by exploring as far as possible along each branch before backtracking.",
         "code": "static void dfsRec(ArrayList<ArrayList<Integer>> adj, boolean[] visited, int s, ArrayList<Integer> res) {\n    visited[s] = true;\n    res.add(s);\n    for (int i : adj.get(s)) {\n        if (!visited[i]) {\n            dfsRec(adj, visited, i, res);\n        }\n    }\n}",
