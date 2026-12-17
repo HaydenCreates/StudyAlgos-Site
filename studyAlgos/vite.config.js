@@ -5,4 +5,19 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   base: '/StudyAlgos-Site/',
   plugins: [react()],
+  esbuild: {
+    loader: 'jsx',
+  },
+  resolve: {
+    alias: {
+      '/runtimeConfig': './runtimeConfig.browser',
+    },
+  },
+  optimizeDeps: {
+    rolldownOptions: {
+      loader: {
+        '.js': 'jsx',
+      },
+    },
+  },
 })

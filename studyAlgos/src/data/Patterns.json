@@ -64,5 +64,93 @@
     "advantages": ["Resolves repeated comparisons in linear time", "Retains unresolved candidates", "Useful for nearest-boundary problems"],
     "disadvantages": ["Stack meaning can be hard to follow", "Equal values require careful handling", "It is less obvious than nested loops"],
     "written": "Push indexes or values while preserving monotonic order. When the order is violated, pop candidates and resolve their answer before processing the current element."
+  },
+  "prototype": {
+    "name": "Prototype",
+    "description": "Creates new objects by cloning or delegating to an existing object that serves as a prototype.",
+    "code": "const animalPrototype = {\n  speak() {\n    return `${this.name} makes a sound`;\n  }\n};\n\nconst dog = Object.create(animalPrototype);\ndog.name = 'Rex';\nconsole.log(dog.speak());",
+    "timeComplexity": "Varies",
+    "spaceComplexity": "Varies",
+    "applications": ["Creating objects with shared behavior", "Cloning configured objects", "JavaScript prototype-based inheritance"],
+    "advantages": ["Reuses behavior without repeating method definitions", "Can create objects dynamically", "Avoids deeply nested class hierarchies"],
+    "disadvantages": ["Prototype chains can be difficult to inspect", "Shared mutable state can cause surprises", "Cloning nested objects may require a deep copy"],
+    "written": "Define shared behavior on a prototype, then create objects that delegate to it. Each object can provide its own data while reusing the prototype's methods."
+  },
+  "singleton": {
+    "name": "Singleton",
+    "description": "Restricts a class to one shared instance and provides a common access point to it.",
+    "code": "class AppConfig {\n  static instance;\n\n  constructor() {\n    if (AppConfig.instance) return AppConfig.instance;\n    this.theme = 'light';\n    AppConfig.instance = this;\n  }\n}\n\nconst first = new AppConfig();\nconst second = new AppConfig();\nconsole.log(first === second);",
+    "timeComplexity": "O(1) access",
+    "spaceComplexity": "O(1) instance",
+    "applications": ["Application configuration", "Shared logging service", "Managing one connection pool"],
+    "advantages": ["Provides one consistent shared instance", "Avoids repeatedly creating an expensive resource", "Offers a simple access point"],
+    "disadvantages": ["Introduces global shared state", "Can make tests order-dependent", "Can hide dependencies between components"],
+    "written": "Store the created instance in a static property. On later construction requests, return the existing instance instead of creating another one."
+  },
+  "factoryMethod": {
+    "name": "Factory Method",
+    "description": "Moves object creation behind a method so callers can request a product without depending on its concrete class.",
+    "code": "function createNotifier(channel) {\n  if (channel === 'email') {\n    return { send: message => `Email: ${message}` };\n  }\n  if (channel === 'sms') {\n    return { send: message => `SMS: ${message}` };\n  }\n  throw new Error(`Unknown channel: ${channel}`);\n}\n\nconst notifier = createNotifier('email');\nconsole.log(notifier.send('Hello'));",
+    "timeComplexity": "Varies by product creation",
+    "spaceComplexity": "Varies by product",
+    "applications": ["Creating notifications", "Selecting a storage adapter", "Building UI components for different platforms"],
+    "advantages": ["Centralizes creation logic", "Reduces coupling to concrete products", "Makes it easier to add product types"],
+    "disadvantages": ["Can add extra classes or indirection", "Factories can grow when too many product types are added", "Callers still need to choose a product option"],
+    "written": "Expose a creation method that decides which concrete object to return. Callers use the shared interface instead of constructing a particular implementation directly."
+  },
+  "builder": {
+    "name": "Builder",
+    "description": "Constructs a complex object step by step, separating its configuration from its final representation.",
+    "code": "class UserBuilder {\n  constructor(name) {\n    this.user = { name };\n  }\n\n  setEmail(email) {\n    this.user.email = email;\n    return this;\n  }\n\n  setRole(role) {\n    this.user.role = role;\n    return this;\n  }\n\n  build() {\n    return { ...this.user };\n  }\n}\n\nconst user = new UserBuilder('Ada')\n  .setEmail('ada@example.com')\n  .setRole('admin')\n  .build();",
+    "timeComplexity": "Varies by object",
+    "spaceComplexity": "O(n) for the built object",
+    "applications": ["Objects with many optional settings", "Query or request construction", "Readable test-data setup"],
+    "advantages": ["Makes complex construction readable", "Supports optional configuration steps", "Can validate before returning the finished object"],
+    "disadvantages": ["Adds a builder type for simpler objects", "Mutable builder state must be managed carefully", "Different representations may need different builders"],
+    "written": "Collect configuration through a sequence of builder methods, then call build to create the finished object. Chaining methods can make setup concise and clear."
+  },
+  "adapter": {
+    "name": "Adapter",
+    "description": "Wraps an object with an incompatible interface and translates calls into the interface the client expects.",
+    "code": "class LegacyPrinter {\n  printText(text) {\n    return `Printed: ${text}`;\n  }\n}\n\nclass PrinterAdapter {\n  constructor(legacyPrinter) {\n    this.legacyPrinter = legacyPrinter;\n  }\n\n  print(message) {\n    return this.legacyPrinter.printText(message);\n  }\n}\n\nconst printer = new PrinterAdapter(new LegacyPrinter());\nconsole.log(printer.print('Report'));",
+    "timeComplexity": "Usually O(1) overhead",
+    "spaceComplexity": "O(1) adapter",
+    "applications": ["Integrating legacy services", "Wrapping third-party libraries", "Making different APIs interchangeable"],
+    "advantages": ["Allows incompatible interfaces to work together", "Keeps translation logic in one place", "Can preserve existing implementations"],
+    "disadvantages": ["Adds another layer to the call path", "Complex interface mismatches may need substantial translation", "Can obscure the wrapped component's behavior"],
+    "written": "Wrap the existing object and expose the interface expected by the client. Each adapter method translates the client's request into a call the wrapped object understands."
+  },
+  "observer": {
+    "name": "Observer",
+    "description": "Lets a subject notify multiple subscribers when its state or an event changes.",
+    "code": "class NewsPublisher {\n  constructor() {\n    this.observers = new Set();\n  }\n\n  subscribe(observer) {\n    this.observers.add(observer);\n  }\n\n  publish(article) {\n    for (const observer of this.observers) {\n      observer(article);\n    }\n  }\n}\n\nconst publisher = new NewsPublisher();\npublisher.subscribe(article => console.log(`New article: ${article}`));\npublisher.publish('Design Patterns');",
+    "timeComplexity": "O(n) per notification",
+    "spaceComplexity": "O(n) subscribers",
+    "applications": ["UI event handling", "Model-view updates", "Notifications and event systems"],
+    "advantages": ["Notifies many listeners without coupling them to the subject", "Subscribers can be added dynamically", "Separates event production from event handling"],
+    "disadvantages": ["Many subscriptions can make event flow hard to trace", "Forgotten subscriptions can retain objects", "Notification order may matter"],
+    "written": "Maintain a collection of subscribers. When an event occurs, iterate through the collection and notify each subscriber; allow subscribers to register or unsubscribe as needed."
+  },
+  "strategy": {
+    "name": "Strategy",
+    "description": "Encapsulates interchangeable algorithms behind a common interface so behavior can be selected at runtime.",
+    "code": "const strategies = {\n  regular: price => price,\n  student: price => price * 0.9,\n  seasonal: price => price * 0.8\n};\n\nfunction checkout(price, strategy) {\n  return strategy(price);\n}\n\nconsole.log(checkout(100, strategies.student));",
+    "timeComplexity": "Depends on the selected strategy",
+    "spaceComplexity": "Depends on the selected strategy",
+    "applications": ["Pricing and discount rules", "Sorting or validation choices", "Selecting payment methods"],
+    "advantages": ["Makes algorithms easy to swap", "Avoids large conditional blocks", "Keeps each behavior independently testable"],
+    "disadvantages": ["Adds separate strategy implementations", "Callers must select or receive the right strategy", "Unnecessary when behavior rarely varies"],
+    "written": "Define each behavior as a separate strategy with a shared interface. Pass the chosen strategy to the context, which delegates the operation to it."
+  },
+  "decorator": {
+    "name": "Decorator",
+    "description": "Adds behavior to an object by wrapping it, without changing the wrapped object's original implementation.",
+    "code": "function withLogging(service) {\n  return {\n    execute(input) {\n      console.log('Starting service');\n      const result = service.execute(input);\n      console.log('Service finished');\n      return result;\n    }\n  };\n}\n\nconst service = {\n  execute: input => input.toUpperCase()\n};\n\nconsole.log(withLogging(service).execute('hello'));",
+    "timeComplexity": "Usually O(1) wrapper overhead",
+    "spaceComplexity": "O(d) for d wrapper layers",
+    "applications": ["Logging and metrics", "Adding authorization checks", "Composing UI or stream behavior"],
+    "advantages": ["Adds features without modifying the original object", "Behavior can be composed from multiple wrappers", "Avoids creating subclasses for every feature combination"],
+    "disadvantages": ["Many wrappers can make behavior difficult to follow", "Wrapper order can affect results", "Wrapped objects may be harder to inspect"],
+    "written": "Create a wrapper that presents the same interface as the original object. The wrapper can add work before or after delegating to the wrapped object's operation."
   }
 }
