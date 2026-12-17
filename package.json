@@ -2,5 +2,8 @@
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
     "react-router-dom": "^7.18.2"
+  },
+  "devDependencies": {
+    "gh-pages": "^6.3.0"
   }
 }
